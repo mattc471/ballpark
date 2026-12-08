@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ballpark: daily sports numbers</title>
+<meta name="description" content="10 sports numbers nobody knows. Get close. New questions every day.">
+<meta property="og:title" content="Ballpark: do you know ball?">
+<meta property="og:description" content="10 sports numbers nobody knows. Get close. New questions every day.">
+<meta property="og:url" content="https://ballpark.fusedviews.com">
+<meta name="theme-color" content="#09090B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion (a daily game), confident and quick
+   IDEA a late-night scoreboard: dark room, one lit number
+   PICTURE the closeness meter: your guess vs the real number, filled by points
+   COLOUR Obsidian & Ember: #09090B ground, #17131F cards, #6D28D9 actions, #F97316 ember for the numbers that matter
+   TYPE Big Shoulders Display + Inter
+   LAYOUT dark header with title, round dots and score; the card is the whole first screen; final score is a centred pop-up */
+:root{color-scheme:dark;--bg:#09090B;--card:#17131F;--raise:#1F1929;--pri:#6D28D9;--ember:#F97316;--ink:#F4F1FA;--mute:#A39AB5;--line:#30273D;--onpri:#FFFFFF}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{border-bottom:1px solid var(--line);padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px}
+.hwrap{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+h1{font:900 clamp(40px,7vw,56px)/1 "Big Shoulders Display",Impact,sans-serif;margin:0;letter-spacing:-.01em}
+.sub{margin:4px 0 0;color:var(--mute);font-size:15px}
+.score{text-align:right}
+.score b{display:block;font:900 40px/1 "Big Shoulders Display",Impact,sans-serif;font-variant-numeric:tabular-nums}
+.score span{font-size:13px;color:var(--mute)}
+.dots{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.dot{width:26px;height:8px;border-radius:4px;background:var(--line)}
+.dot.done{background:var(--pri)}.dot.now{background:var(--ember)}
+main{padding-block:28px 48px}
+.wrap{max-width:760px;margin:0 auto}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.top{border-bottom:1px solid var(--line);padding:12px 20px;display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:600;color:var(--mute)}
+.top .sport{color:var(--ember);font-weight:800}
+.body{padding:24px 20px 26px}
+.q{font:700 clamp(28px,4.6vw,38px)/1.1 "Big Shoulders Display",Impact,sans-serif;margin:0 0 20px;letter-spacing:-.005em}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 200px;font:600 22px Inter,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--mute)}
+input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 35%,transparent)}
+button{font:800 16px Inter,sans-serif;padding:14px 22px;border:0;border-radius:10px;background:var(--pri);color:var(--onpri);cursor:pointer;min-height:48px}
+button:hover{filter:brightness(1.12)}button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.ghost:hover{background:var(--raise);filter:none}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+.reveal{margin-top:22px;border-top:1px dashed var(--line);padding-top:20px}
+.pts{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pts b{font:900 clamp(56px,10vw,80px)/1 "Big Shoulders Display",Impact,sans-serif;color:var(--ember);font-variant-numeric:tabular-nums}
+.pts span{font-weight:600;color:var(--mute)}
+.meter{position:relative;height:74px;margin:18px 0 6px}
+.rail{position:absolute;left:0;right:0;top:34px;height:10px;border-radius:5px;background:var(--raise);border:1px solid var(--line)}
+.fill{position:absolute;top:34px;height:10px;border-radius:5px;background:var(--pri);transition:all .6s ease}
+.mark{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:13px;font-weight:800;white-space:nowrap;transition:left .6s ease}
+.mark i{display:block;width:3px;height:26px;margin:4px auto 0;border-radius:2px}
+.mark.ans{color:var(--ember)}.mark.ans i{background:var(--ember)}
+.mark.you{top:auto;bottom:0;color:var(--ink)}.mark.you i{background:var(--ink);margin:0 auto 4px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.facts div{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.facts small{display:block;font-size:13px;color:var(--mute)}
+.facts strong{font-size:clamp(15px,3.6vw,20px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.src{font-size:13px;color:var(--mute)}
+.src a,a.src{color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.p{text-align:right;font-weight:800;color:var(--ember);white-space:nowrap}
+textarea{width:100%;font:14px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);resize:none;margin:18px 0 12px;text-align:left}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.done-msg{text-align:center;color:var(--mute);padding:40px 0}
+.modal{position:fixed;inset:0;z-index:10;background:color-mix(in srgb,var(--bg) 84%,transparent);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow-y:auto}
+.pop{width:min(100%,420px);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 24px 24px;text-align:center}
+.pop .eyebrow{font-size:14px;color:var(--mute);margin:0}
+.pop .big{font:900 clamp(84px,24vw,120px)/.95 "Big Shoulders Display",Impact,sans-serif;color:var(--ember);font-variant-numeric:tabular-nums;margin:10px 0 0}
+.pop .of{font-size:15px;color:var(--mute);margin:2px 0 0}
+.pop .verdict{font:900 clamp(32px,8vw,40px)/1.02 "Big Shoulders Display",Impact,sans-serif;margin:18px 0 0;text-transform:uppercase;color:var(--ink)}
+.pop .row{justify-content:center}
+.pop .row button{flex:1 1 140px;padding:14px 12px;white-space:nowrap}
+.pop #msg{width:100%}.pop #msg:empty{display:none}
+@media(prefers-reduced-motion:reduce){.fill,.mark{transition:none}}
+@media(max-width:600px){table{font-size:13px}td{padding:7px 4px}.score{text-align:left}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="hwrap">
+    <div>
+      <h1>Ballpark</h1>
+      <p class="sub">10 sports numbers nobody knows. Get close.</p>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="score"><b id="total">0</b><span>of 10,000 points</span></div>
+  </div>
+</header>
+
+<main class="band"><div class="wrap" id="app"></div></main>
+
+<script>
+{
+const SETS = {
+  "2026-12-07": [
+    {sport:"NBA",q:"How many regular-season points did Kareem Abdul-Jabbar score in his career?",a:38387,unit:"points",src:"Land of Basketball",url:"https://www.landofbasketball.com/nba_players_stats/kareem_abdul_jabbar_tot.htm"},
+    {sport:"NFL",q:"How many regular-season passing yards did Tom Brady throw for in his career?",a:89214,unit:"yards",src:"NFL.com",url:"https://www.nfl.com/players/tom-brady/stats/career"},
+    {sport:"NHL",q:"How many regular-season points did Wayne Gretzky score in the NHL?",a:2857,unit:"points",src:"ESPN",url:"https://global.espn.com/nhl/story/_/id/41679163/which-player-most-career-points-nhl-history"},
+    {sport:"Golf",q:"How many PGA Tour events did Tiger Woods win in his career?",a:82,unit:"wins",src:"Golf Digest",url:"https://www.golfdigest.com/story/tiger-woods-82-pga-tour-wins-by-the-numbers"},
+    {sport:"Tennis",q:"How many Grand Slam singles titles did Serena Williams win?",a:23,unit:"titles",src:"CBS Sports",url:"https://www.cbssports.com/tennis/news/serena-williams-by-the-numbers-a-look-at-the-statistical-dominance-of-one-of-the-greatest-tennis-players-ever"},
+    {sport:"MLB",q:"How many consecutive games did Cal Ripken Jr. play in his record streak?",a:2632,unit:"games",src:"MLB.com",url:"https://mlb.com/news/amazing-facts-about-cal-ripken-jr-s-games-played-streak"},
+    {sport:"NBA",q:"How many points did Klay Thompson score in his record-setting single quarter?",a:37,unit:"points",src:"NBA.com",url:"https://www.nba.com/warriors/news-blogs/tdiwh-klay37"},
+    {sport:"MLB",q:"How many batters did Pedro Martínez strike out in the 1999 regular season?",a:313,unit:"strikeouts",src:"MLB.com",url:"https://www.mlb.com/news/pedro-martinez-most-dominant-pitcher-at-peak"},
+    {sport:"NBA",q:"How many free throws did Shaquille O'Neal make in his regular-season career?",a:5935,unit:"free throws",src:"Land of Basketball",url:"https://www.landofbasketball.com/nba_players_rankings/all_time/shaquille_oneal.htm"},
+    {sport:"NFL",q:"How many return touchdowns (punts, kickoffs and missed field goals) did Devin Hester score in his career?",a:20,unit:"touchdowns",src:"Pro Football Hall of Fame",url:"https://profootballhof.com/players/devin-hester"}
+  ],
+  "default": [
+    {sport:"NBA",q:"How many regular-season points did Larry Bird score in his career?",a:21791,unit:"points",src:"Basketball-Reference",url:"https://www.basketball-reference.com/players/b/birdla01.html"},
+    {sport:"NHL",q:"How many regular-season assists did Wayne Gretzky record in the NHL?",a:1963,unit:"assists",src:"Hockey-Reference",url:"https://www.hockey-reference.com/players/g/gretzwa01.html"},
+    {sport:"NFL",q:"How many career receiving yards did Jerry Rice finish with?",a:22895,unit:"yards",src:"Pro Football Hall of Fame",url:"https://www.profootballhof.com/players/jerry-rice/"},
+    {sport:"NBA",q:"How many career rebounds did Wilt Chamberlain grab?",a:23924,unit:"rebounds",src:"Basketball-Reference",url:"https://www.basketball-reference.com/leaders/trb_progress.html"},
+    {sport:"MLB",q:"How many bases did Rickey Henderson steal in his career?",a:1406,unit:"steals",src:"MLB.com",url:"https://www.mlb.com/player/115749"},
+    {sport:"MLB",q:"How many times did Barry Bonds walk in his career?",a:2558,unit:"walks",src:"ESPN",url:"https://www.espn.com/mlb/history/leaders/_/sort/walks"},
+    {sport:"NFL",q:"How many career rushing yards did Emmitt Smith gain?",a:18355,unit:"yards",src:"NFL.com",url:"https://www.nfl.com/players/emmitt-smith/stats"},
+    {sport:"MLB",q:"How many MLB hits did Ichiro Suzuki collect (not counting Japan)?",a:3089,unit:"hits",src:"Baseball Hall of Fame",url:"https://baseballhall.org/hall-of-famers/suzuki-ichiro"},
+    {sport:"NHL",q:"How many NHL regular-season goals did Gordie Howe score?",a:801,unit:"goals",src:"Hockey-Reference",url:"https://hockey-reference.com/players/h/howego01.html"},
+    {sport:"NBA",q:"How many career assists did John Stockton dish out?",a:15806,unit:"assists",src:"NBA.com",url:"https://www.nba.com/news/top-5-all-time-utah-jazz-assist-leaders"}
+  ]
+};
+const pad = n => String(n).padStart(2,"0");
+const d = new Date();
+const today = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const past = Object.keys(SETS).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= today).sort();
+const Q = SETS[today] || (past.length ? SETS[past[past.length-1]] : SETS["default"]);
+const KEY = "ballpark-" + today + "-" + Q.map(q => q.a).join(".");
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const score = (g,a) => Math.round(Math.max(0, 1 - Math.abs(g-a)/a) * 1000);
+
+let st = {i:0, guesses:[], revealed:false};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.guesses)) st = s; } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
+window.claude?.hot?.snapshot?.(() => st);
+
+const app = document.getElementById("app");
+const total = () => st.guesses.reduce((t,g,k) => t + score(g, Q[k].a), 0);
+
+function header(){
+  document.getElementById("total").textContent = fmt(total());
+  document.getElementById("dots").innerHTML = Q.map((_,k) =>
+    `<span class="dot ${k < st.guesses.length ? "done" : k === st.i ? "now" : ""}"></span>`).join("");
+}
+
+function meter(g,a){
+  const max = Math.max(a*2, g*1.1);
+  const pa = a/max*100, pg = Math.min(g/max*100, 100);
+  const lo = Math.min(pa,pg), hi = Math.max(pa,pg);
+  return `<div class="meter" aria-hidden="true">
+    <div class="rail"></div>
+    <div class="fill" style="left:${lo}%;width:${hi-lo}%"></div>
+    <div class="mark ans" style="left:${Math.min(Math.max(pa,8),92)}%">Answer ${fmt(a)}<i></i></div>
+    <div class="mark you" style="left:${Math.min(Math.max(pg,8),92)}%"><i></i>You ${fmt(g)}</div>
+  </div>`;
+}
+
+function round(){
+  const q = Q[st.i], g = st.guesses[st.i], done = st.revealed;
+  app.innerHTML = `<article class="card">
+    <div class="top"><span class="sport">${esc(q.sport)}</span><span>Round ${st.i+1} of ${Q.length}</span></div>
+    <div class="body">
+      <h2 class="q">${esc(q.q)}</h2>
+      ${done ? "" : `<form id="f">
+        <input id="guess" inputmode="numeric" autocomplete="off" placeholder="Your guess" aria-label="Your guess">
+        <button>Lock it in</button>
+      </form>
+      <p class="hint">Exactly right scores 1,000. You lose points by how far off you are; more than double the answer scores 0.</p>`}
+      ${done ? reveal(q,g) : ""}
+    </div></article>
+    <p class="note">Every answer is checked against the linked source.</p>`;
+  header();
+  if (!done) {
+    const inp = document.getElementById("guess");
+    inp.focus();
+    inp.addEventListener("input", () => {
+      const v = inp.value.replace(/[^\d]/g, "");
+      inp.value = v ? Number(v).toLocaleString("en-US") : "";
+    });
+    document.getElementById("f").addEventListener("submit", e => {
+      e.preventDefault();
+      const v = Number(inp.value.replace(/[^\d]/g, ""));
+      if (!v) { inp.focus(); return; }
+      st.guesses[st.i] = v; st.revealed = true; save(); round();
+    });
+  } else {
+    document.getElementById("next").addEventListener("click", () => {
+      st.revealed = false; st.i++; save();
+      st.i >= Q.length ? results() : round();
+    });
+  }
+}
+
+function reveal(q,g){
+  const p = score(g,q.a), off = Math.abs(g-q.a)/q.a*100;
+  const word = p >= 980 ? "Nailed it." : p >= 900 ? "Great guess." : p >= 700 ? "Solid." : p > 0 ? "Off the mark." : "Way off.";
+  return `<div class="reveal">
+    <div class="pts"><b>${fmt(p)}</b><span>points. ${word}</span></div>
+    ${meter(g,q.a)}
+    <div class="facts">
+      <div><small>Real answer</small><strong>${fmt(q.a)}</strong></div>
+      <div><small>Your guess</small><strong>${fmt(g)}</strong></div>
+      <div><small>Off by</small><strong>${off.toFixed(1)}%</strong></div>
+    </div>
+    <div class="row"><button id="next">${st.i+1 < Q.length ? "Next question" : "See my score"}</button>
+    <span class="src">Source: <a href="${esc(q.url)}">${esc(q.src)}</a></span></div>
+  </div>`;
+}
+
+// Set this once the game is live on fusedviews.com; it is added to the share text.
+const SITE_URL = "https://ballpark.fusedviews.com";
+const TIERS = [
+  {min:9300, name:"Certified Ball Knower"},
+  {min:8500, name:"You know ball"},
+  {min:7500, name:"You know some ball"},
+  {min:6500, name:"Casual ball watcher"},
+  {min:5000, name:"You've heard of ball"},
+  {min:0, name:"You do NOT know ball"}
+];
+const tierFor = t => TIERS.find(x => t >= x.min);
+
+function results(){
+  const t = total(), tier = tierFor(t);
+  const blocks = st.guesses.map((g,k) => { const p = score(g,Q[k].a); return p>=900?"🟩":p>=600?"🟨":"🟥"; }).join("");
+  const share = `Ballpark ${today}\n${fmt(t)} / 10,000: ${tier.name}\n${blocks}` + (SITE_URL ? `\n${SITE_URL}` : "");
+  app.innerHTML = `<p class="done-msg">That's it for today. New questions tomorrow.</p>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Your final score">
+      <div class="pop">
+        <p class="eyebrow">Final score · ${today}</p>
+        <p class="big">${fmt(t)}</p>
+        <p class="of">of 10,000</p>
+        <h2 class="verdict">${esc(tier.name)}</h2>
+        <textarea id="share" rows="${SITE_URL?4:3}" readonly aria-label="Shareable result">${esc(share)}</textarea>
+        <div class="row"><button id="copy">Copy result</button><button class="ghost" id="audit">See every answer</button><span class="src" id="msg" aria-live="polite"></span></div>
+      </div>
+    </div>`;
+  header();
+  document.getElementById("copy").addEventListener("click", async () => {
+    const m = document.getElementById("msg");
+    try { await navigator.clipboard.writeText(share); m.textContent = "Copied."; }
+    catch(e) { document.getElementById("share").select(); m.textContent = "Select the text above and copy it."; }
+  });
+  document.getElementById("audit").addEventListener("click", audit);
+}
+
+function audit(){
+  app.innerHTML = `<article class="card"><div class="top"><span class="sport">Full audit</span><span>${today}</span></div>
+    <div class="body">
+      <div class="scroll"><table>${Q.map((q,k) => `<tr>
+        <td>${esc(q.q)}<br><a class="src" href="${esc(q.url)}">${esc(q.src)}</a></td><td class="n">${fmt(st.guesses[k])}<br><span class="src">vs ${fmt(q.a)}</span></td><td class="p">${fmt(score(st.guesses[k],q.a))}</td></tr>`).join("")}</table></div>
+      <div class="row" style="margin-top:18px"><button class="ghost" id="back">Back to my score</button></div>
+    </div></article>`;
+  header();
+  document.getElementById("back").addEventListener("click", results);
+  window.scrollTo(0,0);
+}
+
+st.i >= Q.length ? results() : round();
+}
+</script>
+</body>
+</html>
