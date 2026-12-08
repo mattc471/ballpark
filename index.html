@@ -69,6 +69,14 @@ button.ghost:hover{background:var(--raise);filter:none}
 .meter{position:relative;height:74px;margin:18px 0 6px}
 .rail{position:absolute;left:0;right:0;top:34px;height:10px;border-radius:5px;background:var(--raise);border:1px solid var(--line)}
 .fill{position:absolute;top:34px;height:10px;border-radius:5px;background:var(--pri);transition:all .6s ease}
+.run{position:absolute;left:0;top:34px;height:10px;border-radius:5px;background:color-mix(in srgb,var(--pri) 70%,transparent)}
+.gap{position:absolute;top:31px;height:16px;border-radius:8px;opacity:0;transition:opacity .35s ease}
+.anim .mark.ans{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.6);transition:opacity .2s ease,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.anim .mark.ans.on{opacity:1;transform:translateX(-50%)}
+.anim .pts,.anim .facts,.anim .row{opacity:0;transition:opacity .35s ease}
+.anim.end .pts,.anim.end .facts,.anim.end .row,.anim.end .gap{opacity:1}
+.anim .mark.you,.anim .mark.ans{transition-property:opacity,transform}
+.skip{font-size:12px;color:var(--mute);text-align:right;margin:-4px 0 0;height:16px}.anim.end .skip{visibility:hidden}
 .mark{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:13px;font-weight:800;white-space:nowrap;transition:left .6s ease}
 .mark i{display:block;width:3px;height:26px;margin:4px auto 0;border-radius:2px}
 .mark.ans{color:var(--ember)}.mark.ans i{background:var(--ember)}
@@ -106,7 +114,7 @@ td.p{text-align:right;font-weight:800;color:var(--ember);white-space:nowrap}
 .pop .next{margin:14px 0 0;font-size:14px;color:var(--mute)}
 .pop .next b{color:var(--ink)}
 .pop #msg{width:100%}.pop #msg:empty{display:none}
-@media(prefers-reduced-motion:reduce){.fill,.mark{transition:none}}
+@media(prefers-reduced-motion:reduce){.fill,.mark,.gap,.anim .pts,.anim .facts,.anim .row{transition:none}}
 @media(max-width:600px){table{font-size:13px}td{padding:7px 4px}.score{text-align:left}}
 </style>
 </head>
@@ -189,19 +197,55 @@ function header(){
     `<span class="dot ${k < st.guesses.length ? "done" : k === st.i ? "now" : ""}"></span>`).join("");
 }
 
-function meter(g,a){
+const tierColor = p => p>=900 ? "#22C55E" : p>=800 ? "#EAB308" : p>=650 ? "#F97316" : "#EF4444";
+const clampPct = v => Math.min(Math.max(v,8),92);
+function meter(g,a,anim){
   const max = Math.max(a*2, g*1.1);
   const pa = a/max*100, pg = Math.min(g/max*100, 100);
   const lo = Math.min(pa,pg), hi = Math.max(pa,pg);
-  return `<div class="meter" aria-hidden="true">
+  return `<div class="meter" aria-hidden="true" data-max="${max}">
     <div class="rail"></div>
-    <div class="fill" style="left:${lo}%;width:${hi-lo}%"></div>
-    <div class="mark ans" style="left:${Math.min(Math.max(pa,8),92)}%">Answer ${fmt(a)}<i></i></div>
-    <div class="mark you" style="left:${Math.min(Math.max(pg,8),92)}%"><i></i>You ${fmt(g)}</div>
+    ${anim ? `<div class="run" style="width:0%"></div>` : ""}
+    <div class="${anim ? "gap" : "fill"}" style="left:${lo}%;width:${Math.max(hi-lo,0.8)}%;${anim ? `background:${tierColor(score(g,a))}` : ""}"></div>
+    <div class="mark ans" style="left:${clampPct(pa)}%">Answer ${fmt(a)}<i></i></div>
+    <div class="mark you" style="left:${anim ? clampPct(0) : clampPct(pg)}%"><i></i>You <span class="yv">${anim ? "0" : fmt(g)}</span></div>
   </div>`;
 }
 
-function round(){
+// Count up from 0 to the guess, flying past the answer marker if the guess is over it.
+function playReveal(g,a){
+  const r = document.querySelector(".reveal");
+  if (!r) return;
+  const m = r.querySelector(".meter"), max = Number(m.dataset.max);
+  const run = r.querySelector(".run"), you = r.querySelector(".mark.you"), yv = r.querySelector(".yv"), ans = r.querySelector(".mark.ans");
+  const pg = Math.min(g/max*100, 100), dec = String(g).includes(".") || String(a).includes(".");
+  document.getElementById("total").textContent = fmt(total() - score(g,a)); // hold the new points until the reveal ends
+  const D = 1150, t0 = performance.now();
+  let raf, finished = false;
+  const show = v => {
+    const p = Math.min(v/max*100, 100);
+    run.style.width = p + "%";
+    you.style.left = clampPct(p) + "%";
+    yv.textContent = fmt(dec ? Math.round(v*10)/10 : Math.round(v));
+    if (v >= a) ans.classList.add("on");
+  };
+  const end = () => {
+    if (finished) return; finished = true;
+    cancelAnimationFrame(raf); show(g);
+    ans.classList.add("on"); r.classList.add("end"); header();
+    r.removeEventListener("click", end);
+  };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { end(); return; }
+  const step = now => {
+    const k = Math.min((now - t0)/D, 1), e = 1 - Math.pow(1-k, 3);
+    show(g*e);
+    k < 1 ? raf = requestAnimationFrame(step) : setTimeout(end, 120);
+  };
+  raf = requestAnimationFrame(step);
+  r.addEventListener("click", end);
+}
+
+function round(fresh){
   const q = Q[st.i], g = st.guesses[st.i], done = st.revealed;
   app.innerHTML = `<article class="card">
     <div class="top"><span class="sport">${esc(q.sport)}</span><span>Round ${st.i+1} of ${Q.length}</span></div>
@@ -212,7 +256,7 @@ function round(){
         <button>Lock it in</button>
       </form>
       <p class="hint">Exactly right scores 1,000. You lose points by how far off you are; more than double the answer scores 0.</p>`}
-      ${done ? reveal(q,g) : ""}
+      ${done ? reveal(q,g,fresh) : ""}
     </div></article>
     <p class="note">Every answer is checked against the linked source.</p>`;
   header();
@@ -230,7 +274,7 @@ function round(){
       const v = Number(inp.value.replace(/[^\d.]/g, ""));
       if (!v) { inp.focus(); return; }
       if (st.i === 0) track("game-started");
-      st.guesses[st.i] = v; st.revealed = true; save(); round();
+      st.guesses[st.i] = v; st.revealed = true; save(); round(true); playReveal(v, Q[st.i].a);
       const r = document.querySelector(".reveal");
       if (r && r.getBoundingClientRect().bottom > innerHeight) r.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
     });
@@ -243,12 +287,13 @@ function round(){
   }
 }
 
-function reveal(q,g){
+function reveal(q,g,anim){
   const p = score(g,q.a), off = Math.abs(g-q.a)/q.a*100;
   const word = p >= 980 ? "Nailed it." : p >= 900 ? "Great guess." : p >= 700 ? "Solid." : p > 0 ? "Off the mark." : "Way off.";
-  return `<div class="reveal">
+  return `<div class="reveal${anim ? " anim" : ""}">
     <div class="pts"><b>${fmt(p)}</b><span>points. ${word}</span></div>
-    ${meter(g,q.a)}
+    ${meter(g,q.a,anim)}
+    ${anim ? `<p class="skip">Tap to skip</p>` : ""}
     <div class="facts">
       <div><small>Real answer</small><strong>${fmt(q.a)}</strong></div>
       <div><small>Your guess</small><strong>${fmt(g)}</strong></div>
