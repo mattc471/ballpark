@@ -193,11 +193,14 @@ function round(){
       const v = Number(inp.value.replace(/[^\d]/g, ""));
       if (!v) { inp.focus(); return; }
       st.guesses[st.i] = v; st.revealed = true; save(); round();
+      const r = document.querySelector(".reveal");
+      if (r && r.getBoundingClientRect().bottom > innerHeight) r.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
     });
   } else {
     document.getElementById("next").addEventListener("click", () => {
       st.revealed = false; st.i++; save();
       st.i >= Q.length ? results() : round();
+      window.scrollTo(0, 0);
     });
   }
 }
