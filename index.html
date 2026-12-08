@@ -106,16 +106,16 @@ textarea{width:100%;font:14px/1.5 ui-monospace,monospace;border:1px solid var(--
 {
 const SETS = {
   "2026-12-07": [
-    {sport:"NBA",q:"How many regular-season points did Kareem Abdul-Jabbar score in his career?",a:38387,unit:"points",src:"Land of Basketball",url:"https://www.landofbasketball.com/nba_players_stats/kareem_abdul_jabbar_tot.htm"},
-    {sport:"NFL",q:"How many regular-season passing yards did Tom Brady throw for in his career?",a:89214,unit:"yards",src:"NFL.com",url:"https://www.nfl.com/players/tom-brady/stats/career"},
-    {sport:"NHL",q:"How many regular-season points did Wayne Gretzky score in the NHL?",a:2857,unit:"points",src:"ESPN",url:"https://global.espn.com/nhl/story/_/id/41679163/which-player-most-career-points-nhl-history"},
-    {sport:"Golf",q:"How many PGA Tour events did Tiger Woods win in his career?",a:82,unit:"wins",src:"Golf Digest",url:"https://www.golfdigest.com/story/tiger-woods-82-pga-tour-wins-by-the-numbers"},
-    {sport:"Tennis",q:"How many Grand Slam singles titles did Serena Williams win?",a:23,unit:"titles",src:"CBS Sports",url:"https://www.cbssports.com/tennis/news/serena-williams-by-the-numbers-a-look-at-the-statistical-dominance-of-one-of-the-greatest-tennis-players-ever"},
-    {sport:"MLB",q:"How many consecutive games did Cal Ripken Jr. play in his record streak?",a:2632,unit:"games",src:"MLB.com",url:"https://mlb.com/news/amazing-facts-about-cal-ripken-jr-s-games-played-streak"},
-    {sport:"NBA",q:"How many points did Klay Thompson score in his record-setting single quarter?",a:37,unit:"points",src:"NBA.com",url:"https://www.nba.com/warriors/news-blogs/tdiwh-klay37"},
-    {sport:"MLB",q:"How many batters did Pedro Martínez strike out in the 1999 regular season?",a:313,unit:"strikeouts",src:"MLB.com",url:"https://www.mlb.com/news/pedro-martinez-most-dominant-pitcher-at-peak"},
-    {sport:"NBA",q:"How many free throws did Shaquille O'Neal make in his regular-season career?",a:5935,unit:"free throws",src:"Land of Basketball",url:"https://www.landofbasketball.com/nba_players_rankings/all_time/shaquille_oneal.htm"},
-    {sport:"NFL",q:"How many return touchdowns (punts, kickoffs and missed field goals) did Devin Hester score in his career?",a:20,unit:"touchdowns",src:"Pro Football Hall of Fame",url:"https://profootballhof.com/players/devin-hester"}
+    {sport:"NBA",q:"How many regular-season points did Kobe Bryant score in his career?",a:33643,unit:"points",src:"NBA.com",url:"https://pr.nba.com/kobe-bryant-career-numbers"},
+    {sport:"NFL",q:"How old was Tom Brady when he won his seventh Super Bowl?",a:43,unit:"years old",src:"Fox Sports",url:"https://www.foxsports.com/stories/nfl/tampa-bay-buccaneers-tom-brady-super-bowl-2021-age-43"},
+    {sport:"Tennis",q:"How many ATP singles titles did Roger Federer win in his career?",a:103,unit:"titles",src:"Yahoo Sports",url:"https://news.yahoo.com/twenty-four-years-103-titles-175457226.html"},
+    {sport:"MLB",q:"How many hits did Derek Jeter collect in his MLB career?",a:3465,unit:"hits",src:"CBS Sports",url:"https://www.cbssports.com/mlb/news/derek-jeter-ends-career-with-3465-hits"},
+    {sport:"NBA",q:"How many regular-season games did the 2012-13 Miami Heat win?",a:66,unit:"wins",src:"NBA.com",url:"https://www.nba.com/heat/history/year-year-2012-13"},
+    {sport:"Soccer",q:"How many goals did Lionel Messi score for Barcelona in all competitions?",a:672,unit:"goals",src:"IFFHS",url:"https://iffhs.com/posts/1242"},
+    {sport:"NFL",q:"How many regular-season touchdown passes did Peyton Manning throw in his career?",a:539,unit:"touchdowns",src:"Denver Broncos",url:"https://denverbroncos.com/news/peyton-manning-a-career-by-the-numbers-16898375"},
+    {sport:"Golf",q:"By how many strokes did Tiger Woods win the 2000 U.S. Open?",a:15,unit:"strokes",src:"Golf Monthly",url:"https://www.golfmonthly.com/features/the-game/tiger-woods-wins-us-open-15-strokes-64049"},
+    {sport:"NBA",q:"What was Allen Iverson's career scoring average, in points per game? (Decimals allowed)",a:26.7,unit:"points per game",src:"Bleacher Report",url:"https://bleacherreport.com/articles/1978238-allen-iverson-ranks-7th-in-nba-history-with-267-points-per-game"},
+    {sport:"MLB",q:"How much was Alex Rodriguez's 2000 contract with the Texas Rangers worth, in millions of dollars?",a:252,unit:"million dollars",src:"CBS Sports",url:"https://www.cbssports.com/mlb/news/on-this-date-15-years-ago-rangers-sign-alex-rodriguez-to-10-year-deal"}
   ],
   "default": [
     {sport:"NBA",q:"How many regular-season points did Larry Bird score in his career?",a:21791,unit:"points",src:"Basketball-Reference",url:"https://www.basketball-reference.com/players/b/birdla01.html"},
@@ -136,7 +136,7 @@ const today = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const past = Object.keys(SETS).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= today).sort();
 const Q = SETS[today] || (past.length ? SETS[past[past.length-1]] : SETS["default"]);
 const KEY = "ballpark-" + today + "-" + Q.map(q => q.a).join(".");
-const fmt = n => Math.round(n).toLocaleString("en-US");
+const fmt = n => Number(n).toLocaleString("en-US", {maximumFractionDigits: 1});
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const track = name => { try { window.goatcounter?.count?.({path: name, title: name, event: true}); } catch(e) {} };
 const score = (g,a) => Math.round(Math.max(0, 1 - Math.abs(g-a)/a) * 1000);
@@ -174,7 +174,7 @@ function round(){
     <div class="body">
       <h2 class="q">${esc(q.q)}</h2>
       ${done ? "" : `<form id="f">
-        <input id="guess" inputmode="numeric" autocomplete="off" placeholder="Your guess" aria-label="Your guess">
+        <input id="guess" inputmode="decimal" autocomplete="off" placeholder="Your guess" aria-label="Your guess">
         <button>Lock it in</button>
       </form>
       <p class="hint">Exactly right scores 1,000. You lose points by how far off you are; more than double the answer scores 0.</p>`}
@@ -186,12 +186,14 @@ function round(){
     const inp = document.getElementById("guess");
     inp.focus();
     inp.addEventListener("input", () => {
-      const v = inp.value.replace(/[^\d]/g, "");
-      inp.value = v ? Number(v).toLocaleString("en-US") : "";
+      const raw = inp.value.replace(/[^\d.]/g, "");
+      const [whole, ...rest] = raw.split(".");
+      const dec = rest.length ? "." + rest.join("").slice(0, 2) : "";
+      inp.value = whole ? Number(whole).toLocaleString("en-US") + dec : (dec ? "0" + dec : "");
     });
     document.getElementById("f").addEventListener("submit", e => {
       e.preventDefault();
-      const v = Number(inp.value.replace(/[^\d]/g, ""));
+      const v = Number(inp.value.replace(/[^\d.]/g, ""));
       if (!v) { inp.focus(); return; }
       if (st.i === 0) track("game-started");
       st.guesses[st.i] = v; st.revealed = true; save(); round();
