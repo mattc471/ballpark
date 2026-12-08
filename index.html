@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ballpark: daily sports numbers</title>
-<meta name="description" content="10 sports numbers nobody knows. Get close. New questions every day.">
+<title>Ballpark: Daily Sports Trivia Game | Guess the Number</title>
+<meta name="description" content="Ballpark is a free daily sports trivia game. Guess 10 NBA, NFL, MLB and more sports numbers, score points for getting close, and share your result. New questions every day.">
+<link rel="canonical" href="https://ballpark.fusedviews.com/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ballpark","alternateName":"Ballpark sports trivia","url":"https://ballpark.fusedviews.com/","description":"A free daily sports trivia game: guess 10 sports numbers and score points for getting close.","applicationCategory":"GameApplication","genre":"Sports trivia","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <meta property="og:title" content="Ballpark: do you know ball?">
 <meta property="og:description" content="10 sports numbers nobody knows. Get close. New questions every day.">
 <meta property="og:url" content="https://ballpark.fusedviews.com">
@@ -117,6 +119,7 @@ td.p{text-align:right;font-weight:800;color:var(--ember);white-space:nowrap}
 .pop .next b{color:var(--ink)}
 .pop #msg{width:100%}.pop #msg:empty{display:none}
 @media(prefers-reduced-motion:reduce){.fill,.mark,.gap,.anim .pts,.anim .facts,.anim .row{transition:none}}
+.about{padding-block:8px 40px}.about h2{font:900 22px/1.1 "Big Shoulders Display",Impact,sans-serif;color:var(--mute);margin:0 0 6px}.about p{font-size:14px;line-height:1.55;color:var(--mute);max-width:68ch;margin:0}
 @media(max-width:600px){table{font-size:13px}td{padding:7px 4px}.score{text-align:left}}
 </style>
 </head>
@@ -133,6 +136,10 @@ td.p{text-align:right;font-weight:800;color:var(--ember);white-space:nowrap}
 </header>
 
 <main class="band"><div class="wrap" id="app"></div></main>
+<footer class="band about"><div class="wrap">
+  <h2>How to play Ballpark</h2>
+  <p>Ballpark is a free daily sports trivia game. Every day at 4am ET there are 10 new questions about NBA, NFL, MLB and other sports stats: career totals, single seasons, contracts, ages and records. Type your best guess. An exact answer scores 1,000 points, and you lose points the further off you are, so getting close still counts. Finish all 10, see how much ball you know, and share your score with friends.</p>
+</div></footer>
 
 <script>
 {

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ballpark.fusedviews.com/sitemap.xml
