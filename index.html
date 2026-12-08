@@ -138,6 +138,7 @@ const Q = SETS[today] || (past.length ? SETS[past[past.length-1]] : SETS["defaul
 const KEY = "ballpark-" + today + "-" + Q.map(q => q.a).join(".");
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const track = name => { try { window.goatcounter?.count?.({path: name, title: name, event: true}); } catch(e) {} };
 const score = (g,a) => Math.round(Math.max(0, 1 - Math.abs(g-a)/a) * 1000);
 
 let st = {i:0, guesses:[], revealed:false};
@@ -192,6 +193,7 @@ function round(){
       e.preventDefault();
       const v = Number(inp.value.replace(/[^\d]/g, ""));
       if (!v) { inp.focus(); return; }
+      if (st.i === 0) track("game-started");
       st.guesses[st.i] = v; st.revealed = true; save(); round();
       const r = document.querySelector(".reveal");
       if (r && r.getBoundingClientRect().bottom > innerHeight) r.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
@@ -235,6 +237,11 @@ const tierFor = t => TIERS.find(x => t >= x.min);
 
 function results(){
   const t = total(), tier = tierFor(t);
+  if (!st.finished) {
+    st.finished = true; save();
+    track("game-finished");
+    track("verdict-" + tier.name.toLowerCase().replace(/[^a-z]+/g, "-"));
+  }
   const blocks = st.guesses.map((g,k) => { const p = score(g,Q[k].a); return p>=900?"🟩":p>=600?"🟨":"🟥"; }).join("");
   const share = `Ballpark ${today}\n${fmt(t)} / 10,000: ${tier.name}\n${blocks}` + (SITE_URL ? `\n${SITE_URL}` : "");
   app.innerHTML = `<p class="done-msg">That's it for today. New questions tomorrow.</p>
@@ -251,10 +258,11 @@ function results(){
   header();
   document.getElementById("copy").addEventListener("click", async () => {
     const m = document.getElementById("msg");
+    track("shared");
     try { await navigator.clipboard.writeText(share); m.textContent = "Copied."; }
     catch(e) { document.getElementById("share").select(); m.textContent = "Select the text above and copy it."; }
   });
-  document.getElementById("audit").addEventListener("click", audit);
+  document.getElementById("audit").addEventListener("click", () => { track("audit-opened"); audit(); });
 }
 
 function audit(){
@@ -272,5 +280,6 @@ function audit(){
 st.i >= Q.length ? results() : round();
 }
 </script>
+<script data-goatcounter="https://mattc471.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
