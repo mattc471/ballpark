@@ -112,6 +112,13 @@ td.p{text-align:right;font-weight:800;color:var(--ember);white-space:nowrap}
 .pop .verdict{font:900 clamp(32px,8vw,40px)/1.02 "Big Shoulders Display",Impact,sans-serif;margin:18px 0 0;text-transform:uppercase;color:var(--ink)}
 .pop .row{justify-content:center}
 .pop .row button{flex:1 1 140px;padding:14px 10px;white-space:nowrap;font-size:15px}
+.dist{margin:16px 0 0;min-height:150px}
+.dist .head{text-align:center;margin-bottom:8px}
+.dist .pill{display:inline-block;background:var(--ember);color:#fff;font:900 22px/1 "Big Shoulders Display",Impact,sans-serif;padding:6px 12px 4px;border-radius:8px;letter-spacing:.02em}
+.dist .head small{display:block;font-size:13px;color:var(--mute);margin-top:6px}
+.dist svg{display:block;width:100%;height:96px;overflow:visible}
+.dist .wait{font-size:14px;color:var(--mute);text-align:center;padding:24px 8px;border:1px dashed var(--line);border-radius:10px;margin:0}
+.dist:empty{display:none}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
 .stats div{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 6px}
 .stats b{display:block;font:900 26px/1 "Big Shoulders Display",Impact,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -119,31 +126,6 @@ td.p{text-align:right;font-weight:800;color:var(--ember);white-space:nowrap}
 .pop .next{margin:14px 0 0;font-size:14px;color:var(--mute)}
 .pop .next b{color:var(--ink)}
 .pop #msg{width:100%}.pop #msg:empty{display:none}
-
-/* Histogram (preview) */
-.dist{margin:16px 0 0;text-align:left}
-.dist .beat{font:800 15px/1.3 Inter,sans-serif;color:var(--ink);margin:0 0 10px;text-align:center}
-.dist .beat b{color:var(--ember);font-weight:900}
-.dist .cap{font-size:12px;color:var(--mute);text-align:center;margin:6px 0 0}
-/* A: bars */
-.bars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;align-items:end;height:84px;padding:0 2px}
-.bars i{display:block;border-radius:4px 4px 1px 1px;background:color-mix(in srgb,var(--pri) 45%,var(--raise));min-height:3px}
-.bars i.me{background:var(--ember)}
-.bars-x{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px;padding:0 2px}
-/* B: rows */
-.rows{display:grid;gap:4px}
-.rows .r{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center;font:700 12px Inter,sans-serif;color:var(--mute)}
-.rows .r span{text-align:right}
-.rows .r em{display:block;font-style:normal;background:var(--raise);border:1px solid var(--line);border-radius:4px;color:var(--ink);padding:2px 6px;text-align:right;min-width:26px;box-sizing:border-box}
-.rows .r.me span{color:var(--ink)}
-.rows .r.me em{background:var(--ember);border-color:var(--ember);color:#fff}
-/* C: curve */
-.curve{position:relative}
-.curve svg{display:block;width:100%;height:96px;overflow:visible}
-.curve .pill{display:inline-block;background:var(--ember);color:#fff;font:900 22px/1 "Big Shoulders Display",Impact,sans-serif;padding:6px 12px 4px;border-radius:8px;letter-spacing:.02em}
-.curve .head{text-align:center;margin-bottom:8px}
-.curve .head small{display:block;font-size:13px;color:var(--mute);margin-top:6px}
-/* preview controls */
 .pv{position:fixed;left:0;right:0;top:0;z-index:30;background:#000;border-bottom:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 13px Inter,sans-serif;color:var(--mute)}
 .pv button{min-height:32px;padding:6px 10px;font-size:13px;border-radius:8px;background:var(--raise);border:1px solid var(--line);color:var(--ink)}
 .pv button.on{background:var(--pri);border-color:var(--pri)}
@@ -253,7 +235,7 @@ const pad = n => String(n).padStart(2,"0");
 const today = new Date(Date.now() - 4 * 3600 * 1000).toLocaleDateString("en-CA", {timeZone: "America/New_York"});
 const past = Object.keys(SETS).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= today).sort();
 const Q = SETS[today] || (past.length ? SETS[past[past.length-1]] : SETS["default"]);
-const KEY = "ballpark-histpreview-" + today + "-" + Q.map(q => q.a).join(".");
+const KEY = "ballpark-curvepreview-" + today + "-" + Q.map(q => q.a).join(".");
 const fmt = n => Number(n).toLocaleString("en-US", {maximumFractionDigits: 1});
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const track = () => {}; // preview: no analytics
@@ -421,7 +403,7 @@ const TIERS = [
 ];
 const tierFor = t => TIERS.find(x => t >= x.min);
 
-const STATS_KEY = "ballpark-histpreview-stats";
+const STATS_KEY = "ballpark-curvepreview-stats";
 function loadStats(){ try { const v = JSON.parse(localStorage.getItem(STATS_KEY)); if (v && v.days) return v; } catch(e) {} return {days:{}}; }
 function untilNext(){
   // seconds until the next 4am Eastern rollover
@@ -466,47 +448,45 @@ function confetti(){
   requestAnimationFrame(frame);
 }
 
+// ---- How you compare: today's scores from the Cloudflare counter ----
+const SCORES_API = "https://ballpark-scores.mattc471.workers.dev";
+const MIN_PLAYERS = 20;
+function postScore(t){ return; // preview never sends scores
 
-// ---- PREVIEW: mock distribution of today's scores (500-point bins, 0..9,999) ----
-const MOCK = [0,0,1,0,1,1,1,0,1,1,4,9,15,28,46,58,60,43,18,6];
-let VIEW = "a";
-function beatPct(t){
-  const total = MOCK.reduce((a,b)=>a+b,0); let below = 0;
-  for (let k=0;k<MOCK.length;k++){ const lo=k*500, hi=lo+500;
-    if (t>=hi) below += MOCK[k]; else if (t>lo) below += MOCK[k]*(t-lo)/500; }
-  return Math.max(1, Math.min(99, Math.round(100*below/total)));
+  try { fetch(SCORES_API + "/score", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({day: today, score: t}), keepalive:true}).catch(() => {}); } catch(e) {}
 }
-function distBlock(t){
-  const pct = beatPct(t), total = MOCK.reduce((a,b)=>a+b,0);
-  const ten = Array.from({length:10},(_,k)=>MOCK[2*k]+MOCK[2*k+1]);
-  const meBin = Math.min(9, Math.floor(t/1000));
-  if (VIEW === "a") {
-    const mx = Math.max(...ten);
-    return `<div class="dist"><p class="beat">You beat <b>${pct}%</b> of players today</p>
-      <div class="bars" aria-hidden="true">${ten.map((c,k)=>`<i class="${k===meBin?"me":""}" style="height:${Math.max(4,c/mx*100)}%"></i>`).join("")}</div>
-      <div class="bars-x"><span>0</span><span>5k</span><span>10k</span></div>
-      <p class="cap">${fmt(total)} players so far</p></div>`;
-  }
-  if (VIEW === "b") {
-    const mx = Math.max(...ten.slice(5));
-    const rows = [9,8,7,6,5].map(k=>{ const c = k===5 ? ten.slice(0,6).reduce((a,b)=>a+b,0) : ten[k];
-      const me = k===5 ? meBin<=5 : meBin===k;
-      return `<div class="r${me?" me":""}"><span>${k===9?"9k+":k===5?"<6k":k+"k"}</span><em style="width:${Math.max(8,c/Math.max(mx,c)*100)}%">${fmt(c)}</em></div>`; }).join("");
-    return `<div class="dist"><p class="beat">Better than <b>${pct}%</b> of today's players</p><div class="rows">${rows}</div></div>`;
-  }
-  // C: curve
-  const W=300,H=80, mx=Math.max(...MOCK);
-  const pts = MOCK.map((c,k)=>[ (k+0.5)/MOCK.length*W, H - c/mx*(H-6) ]);
-  const line = "M0,"+H+" L"+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" L")+" L"+W+","+H;
-  const x = Math.min(W, t/10000*W);
-  return `<div class="dist curve"><div class="head"><span class="pill">TOP ${100-pct}%</span><small>Better than ${pct}% of ${fmt(total)} players today</small></div>
-    <svg viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none" aria-hidden="true">
-      <defs><clipPath id="lt"><rect x="0" y="0" width="${x}" height="${H}"/></clipPath></defs>
-      <path d="${line} Z" fill="var(--raise)" stroke="var(--line)"/>
-      <path d="${line} Z" fill="color-mix(in srgb,var(--pri) 55%,transparent)" clip-path="url(#lt)"/>
-      <line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="var(--ember)" stroke-width="3"/>
-      <text x="${Math.min(W-14,Math.max(14,x))}" y="${H+13}" fill="var(--ember)" font-size="11" font-weight="800" text-anchor="middle" font-family="Inter,sans-serif">YOU</text>
-    </svg></div>`;
+function curveSVG(bins, t){
+  // 100 bins of 100 points -> 25 bins of 400 points, lightly smoothed, for a readable shape.
+  const g = Array.from({length:25}, (_,k) => bins.slice(k*4, k*4+4).reduce((a,b)=>a+b,0));
+  const s = g.map((v,k) => (2*v + (g[k-1]||0) + (g[k+1]||0)) / 4);
+  const W = 300, H = 80, mx = Math.max(1, ...s);
+  const pts = s.map((v,k) => [(k+0.5)/s.length*W, H - v/mx*(H-6)]);
+  const line = "M0," + H + " L" + pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" L") + " L" + W + "," + H;
+  const x = Math.min(W, Math.max(0, t/10000*W));
+  return `<svg viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><clipPath id="lt"><rect x="0" y="0" width="${x.toFixed(1)}" height="${H}"/></clipPath></defs>
+    <path d="${line} Z" fill="#1F1929" stroke="#30273D"/>
+    <path d="${line} Z" fill="rgba(109,40,217,.6)" clip-path="url(#lt)"/>
+    <line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="0" y2="${H}" stroke="#F97316" stroke-width="3"/>
+    <text x="${Math.min(W-14, Math.max(14, x)).toFixed(1)}" y="${H+13}" fill="#F97316" font-size="11" font-weight="800" text-anchor="middle" font-family="Inter,sans-serif">YOU</text>
+  </svg>`;
+}
+function renderDist(el, data, t){
+  if (!el) return;
+  if (!data || !Array.isArray(data.bins) || data.bins.length !== 100) { el.innerHTML = ""; return; }
+  const total = data.total;
+  if (total < MIN_PLAYERS) { el.innerHTML = `<p class="wait">Not enough players yet to compare. Check back later today.</p>`; return; }
+  const b = Math.min(99, Math.floor(t/100));
+  let below = 0; for (let k = 0; k < b; k++) below += data.bins[k];
+  below += data.bins[b] / 2;
+  const pct = Math.max(1, Math.min(99, Math.round(100 * below / total)));
+  el.innerHTML = `<div class="head"><span class="pill">${pct >= 50 ? "TOP " + (100 - pct) + "%" : "BEAT " + pct + "%"}</span><small>Better than ${pct}% of ${fmt(total)} players today</small></div>${curveSVG(data.bins, t)}`;
+}
+function loadDist(t){
+  const el = document.getElementById("dist");
+  if (!el) return;
+  fetch(SCORES_API + "/dist?day=" + encodeURIComponent(today)).then(r => r.ok ? r.json() : null)
+    .then(d => renderDist(document.getElementById("dist"), d, t)).catch(() => { el.innerHTML = ""; });
 }
 
 function results(){
@@ -525,6 +505,7 @@ function results(){
   if (!st.finished) {
     st.finished = true; save();
     track("game-finished");
+    postScore(t);
     track("verdict-" + tier.name.toLowerCase().replace(/[^a-z]+/g, "-"));
   }
   const blocks = st.guesses.map((g,k) => { const p = score(g,Q[k].a); return p>=900?"🟩":p>=800?"🟨":p>=650?"🟧":"🟥"; }).join("");
@@ -536,7 +517,7 @@ function results(){
         <p class="big">${fmt(t)}</p>
         <p class="of">of 10,000</p>
         <h2 class="verdict">${esc(verdict)}</h2>
-        ${distBlock(t)}
+        <div class="dist" id="dist"></div>
         <div class="share" id="share" aria-label="Shareable result">
           <div class="s1">Ballpark ${esc(today)}</div>
           <div class="s2">${fmt(t)} / 10,000</div>
@@ -555,6 +536,7 @@ function results(){
     </div>`;
   header();
   if (celebrate) confetti();
+  loadDist(t);
   clearInterval(nextTimer);
   nextTimer = setInterval(() => { const el = document.getElementById("next"); if (el) el.textContent = untilNext(); else clearInterval(nextTimer); }, 30000);
   document.getElementById("copy").addEventListener("click", async () => {
@@ -580,21 +562,28 @@ function audit(){
 
 st.i >= Q.length ? results() : round();
 
-// ---- PREVIEW controls: pick a style and a score, jump straight to results ----
 (function(){
+  // Sample distribution shaped like today's real verdicts (100-point bins).
+  const SAMPLE = (() => { const b = new Array(100).fill(0);
+    [[30,2],[45,3],[52,4],[56,6],[60,9],[63,12],[66,16],[69,22],[72,30],[75,36],[78,40],[81,40],[84,36],[87,28],[90,16],[93,8],[96,3]].forEach(([k,n]) => { for (let j=-1;j<=1;j++) b[k+j] += Math.round(n/(j?2:1)); });
+    return b; })();
+  let mode = "sample", target = 8400;
   const bar = document.createElement("div"); bar.className = "pv";
-  bar.innerHTML = `Style <button data-v="a">A · Bars</button><button data-v="b">B · Rows</button><button data-v="c">C · Curve</button><span class="sep"></span>Score <button data-s="9300">9,300</button><button data-s="8400">8,400</button><button data-s="7600">7,600</button><button data-s="6100">6,100</button>`;
+  bar.innerHTML = `Data <button data-m="sample">Sample day</button><button data-m="few">Few players</button><button data-m="live">Live counter</button><span class="sep"></span>Score <button data-s="9300">9,300</button><button data-s="8400">8,400</button><button data-s="7600">7,600</button><button data-s="6100">6,100</button>`;
   document.body.appendChild(bar);
-  let target = 8400;
   const show = () => {
     const d = 1 - target/10000;
     st = {i:Q.length, guesses:Q.map(q => +(q.a*(1+d)).toFixed(2)), revealed:false, finished:true};
     try { localStorage.removeItem(STATS_KEY); } catch(e) {}
     results();
-    bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v===VIEW || +b.dataset.s===target));
+    const el = document.getElementById("dist"), t = total();
+    if (mode === "sample") renderDist(el, {total: SAMPLE.reduce((a,b)=>a+b,0), bins: SAMPLE}, t);
+    if (mode === "few") renderDist(el, {total: 7, bins: SAMPLE.map(()=>0)}, t);
+    bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m===mode || +b.dataset.s===target));
   };
+  if (true) { const _ld = loadDist; loadDist = t => { if (mode === "live") _ld(t); }; }
   bar.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.v) VIEW = b.dataset.v; if (b.dataset.s) target = +b.dataset.s; show(); });
+    if (b.dataset.m) mode = b.dataset.m; if (b.dataset.s) target = +b.dataset.s; show(); });
   show();
 })();
 
