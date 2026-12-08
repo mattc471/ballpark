@@ -251,32 +251,39 @@ function reveal(q,g){
 
 // Set this once the game is live on fusedviews.com; it is added to the share text.
 const SITE_URL = "https://ballpark.fusedviews.com";
+// First name in each list is the level's main name (used for analytics). Players get a random one.
 const TIERS = [
-  {min:9300, name:"Certified Ball Knower"},
-  {min:8500, name:"You know ball"},
-  {min:7500, name:"You know some ball"},
-  {min:6500, name:"Casual ball watcher"},
-  {min:5000, name:"You've heard of ball"},
-  {min:0, name:"You do NOT know ball"}
+  {min:9300, names:["Certified Ball Knower","Elite ball knowledge","Ball on em","Encyclopedia Jones","Ball Knower City, Utah","Ball knower supreme"]},
+  {min:8500, names:["You know ball","You know ball fr","Ball knower confirmed","Knows ball. Period.","Big ball brain","Ball IQ checks out"]},
+  {min:7500, names:["You know some ball","Some ball knowledge detected","Ball knower in training","You know a lil ball","Ball IQ: above average","Ball curious"]},
+  {min:6500, names:["Casual ball watcher","Casual ball enjoyer","Highlights-only ball","Ball on mute","Background ball watcher","Ball tourist"]},
+  {min:5000, names:["You've heard of ball","Heard of ball once","You've seen a ball","Ball-adjacent","Ball rumors only","Ball's distant cousin"]},
+  {min:0, names:["You do NOT know ball","Ball? Never met her","Zero ball detected","Ball does not know you","Ball knowledge not found","Negative ball knowledge"]}
 ];
 const tierFor = t => TIERS.find(x => t >= x.min);
 
 function results(){
   const t = total(), tier = tierFor(t);
+  if (!st.verdict || !tier.names.includes(st.verdict)) {
+    st.verdict = tier.names[Math.floor(Math.random() * tier.names.length)];
+    save();
+  }
+  tier.name = tier.names[0];
+  const verdict = st.verdict;
   if (!st.finished) {
     st.finished = true; save();
     track("game-finished");
     track("verdict-" + tier.name.toLowerCase().replace(/[^a-z]+/g, "-"));
   }
   const blocks = st.guesses.map((g,k) => { const p = score(g,Q[k].a); return p>=900?"🟩":p>=800?"🟨":p>=650?"🟧":"🟥"; }).join("");
-  const share = `Ballpark ${today}\n${fmt(t)} / 10,000: ${tier.name}\n${blocks}` + (SITE_URL ? `\n${SITE_URL}` : "");
+  const share = `Ballpark ${today}\n${fmt(t)} / 10,000: ${verdict}\n${blocks}` + (SITE_URL ? `\n${SITE_URL}` : "");
   app.innerHTML = `<p class="done-msg">That's it for today. New questions tomorrow.</p>
     <div class="modal" role="dialog" aria-modal="true" aria-label="Your final score">
       <div class="pop">
         <p class="eyebrow">Final score · ${today}</p>
         <p class="big">${fmt(t)}</p>
         <p class="of">of 10,000</p>
-        <h2 class="verdict">${esc(tier.name)}</h2>
+        <h2 class="verdict">${esc(verdict)}</h2>
         <textarea id="share" rows="${SITE_URL?4:3}" readonly aria-label="Shareable result">${esc(share)}</textarea>
         <div class="row"><button id="copy">Copy result</button><button class="ghost" id="audit">See every answer</button><span class="src" id="msg" aria-live="polite"></span></div>
       </div>
