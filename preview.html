@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ballpark preview</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Ballpark is a free daily sports trivia game. Guess 10 NBA, NFL, MLB and more sports numbers, score points for getting close, and share your result. New questions every day.">
+<link rel="canonical" href="https://ballpark.fusedviews.com/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ballpark","alternateName":"Ballpark sports trivia","url":"https://ballpark.fusedviews.com/","description":"A free daily sports trivia game: guess 10 sports numbers and score points for getting close.","applicationCategory":"GameApplication","genre":"Sports trivia","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<meta property="og:title" content="Ballpark: do you know ball?">
+<meta property="og:description" content="10 sports numbers nobody knows. Get close. New questions every day.">
+<meta property="og:url" content="https://ballpark.fusedviews.com">
+<meta name="theme-color" content="#09090B">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ballpark">
+<meta property="og:image" content="https://ballpark.fusedviews.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ballpark: Do you know ball? Guess the sports number. 10 questions a day.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ballpark: Do you know ball?">
+<meta name="twitter:description" content="10 sports numbers nobody knows. Get close. New questions every day.">
+<meta name="twitter:image" content="https://ballpark.fusedviews.com/og.png">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion (a daily game), confident and quick
+   IDEA a late-night scoreboard: dark room, one lit number
+   PICTURE the closeness meter: your guess vs the real number, filled by points
+   COLOUR Obsidian & Ember: #09090B ground, #17131F cards, #6D28D9 actions, #F97316 ember for the numbers that matter
+   TYPE Big Shoulders Display + Inter
+   LAYOUT dark header with title, round dots and score; the card is the whole first screen; final score is a centred pop-up */
+:root{color-scheme:dark;--bg:#09090B;--card:#17131F;--raise:#1F1929;--pri:#6D28D9;--ember:#F97316;--ink:#F4F1FA;--mute:#A39AB5;--line:#30273D;--onpri:#FFFFFF}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{border-bottom:1px solid var(--line);padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px}
+.hwrap{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+h1{font:900 clamp(40px,7vw,56px)/1 "Big Shoulders Display",Impact,sans-serif;margin:0;letter-spacing:-.01em}
+.sub{margin:4px 0 0;color:var(--mute);font-size:15px}
+.score{text-align:right}
+.score b{display:block;font:900 40px/1 "Big Shoulders Display",Impact,sans-serif;font-variant-numeric:tabular-nums}
+.score span{font-size:13px;color:var(--mute)}
+.dots{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.dot{width:26px;height:8px;border-radius:4px;background:var(--line)}
+.dot.done{background:var(--pri)}.dot.now{background:var(--ember)}
+main{padding-block:28px 48px}
+.wrap{max-width:760px;margin:0 auto}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.top{border-bottom:1px solid var(--line);padding:12px 20px;display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:600;color:var(--mute)}
+.top .sport{color:var(--ember);font-weight:800}
+.body{padding:24px 20px 26px}
+.q{font:700 clamp(28px,4.6vw,38px)/1.1 "Big Shoulders Display",Impact,sans-serif;margin:0 0 20px;letter-spacing:-.005em}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 200px;font:600 22px Inter,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--mute)}
+input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 35%,transparent)}
+button{font:800 16px Inter,sans-serif;padding:14px 22px;border:0;border-radius:10px;background:var(--pri);color:var(--onpri);cursor:pointer;min-height:48px}
+button:hover{filter:brightness(1.12)}button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.ghost:hover{background:var(--raise);filter:none}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+.reveal{position:relative;margin-top:22px;border-top:1px dashed var(--line);padding-top:20px}
+.nailed .pts span{visibility:hidden}
+.bang{position:absolute;right:4px;top:30px;transform:rotate(-9deg);font:900 clamp(34px,9vw,54px)/1 "Big Shoulders Display",Impact,sans-serif;color:var(--ember);border:4px solid var(--ember);border-radius:10px;padding:3px 12px 1px;letter-spacing:.02em;pointer-events:none;background:color-mix(in srgb,var(--card) 80%,transparent);box-shadow:0 0 28px color-mix(in srgb,var(--ember) 35%,transparent)}
+.pts{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pts b{font:900 clamp(56px,10vw,80px)/1 "Big Shoulders Display",Impact,sans-serif;color:var(--ember);font-variant-numeric:tabular-nums}
+.pts span{font-weight:600;color:var(--mute)}
+.meter{position:relative;height:74px;margin:18px 0 6px}
+.rail{position:absolute;left:0;right:0;top:34px;height:10px;border-radius:5px;background:var(--raise);border:1px solid var(--line)}
+.fill{position:absolute;top:34px;height:10px;border-radius:5px;background:var(--pri);transition:all .6s ease}
+.run{position:absolute;left:0;top:34px;height:10px;border-radius:5px;background:color-mix(in srgb,var(--pri) 70%,transparent)}
+.gap{position:absolute;top:31px;height:16px;border-radius:8px;opacity:0;transition:opacity .35s ease}
+.anim .mark.ans{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.6);transition:opacity .2s ease,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.anim .mark.ans.on{opacity:1;transform:translateX(-50%)}
+.anim .pts,.anim .facts,.anim .row{opacity:0;transition:opacity .35s ease}
+.anim.end .pts,.anim.end .facts,.anim.end .row,.anim.end .gap{opacity:1}
+.anim .mark.you,.anim .mark.ans{transition-property:opacity,transform}
+.skip{font-size:12px;color:var(--mute);text-align:right;margin:-4px 0 0;height:16px}.anim.end .skip{visibility:hidden}
+.mark{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:13px;font-weight:800;white-space:nowrap;transition:left .6s ease}
+.mark i{display:block;width:3px;height:26px;margin:4px auto 0;border-radius:2px}
+.mark.ans{color:var(--ember)}.mark.ans i{background:var(--ember)}
+.mark.you{top:auto;bottom:0;color:var(--ink)}.mark.you i{background:var(--ink);margin:0 auto 4px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.facts div{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.facts small{display:block;font-size:13px;color:var(--mute)}
+.facts strong{font-size:clamp(15px,3.6vw,20px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.src{font-size:13px;color:var(--mute)}
+.src a,a.src{color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.p{text-align:right;font-weight:800;color:var(--ember);white-space:nowrap}
+.share{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg);margin:18px 0 12px;text-align:left;font:600 15px/1.5 Inter,system-ui,sans-serif}
+.share .s1{color:var(--mute);font-weight:600}
+.share .s2{color:var(--ink);font-weight:800;font-size:16px}
+.share .s3{font-size:20px;letter-spacing:1px;margin:4px 0;line-height:1.3}
+.share .s4{color:var(--ember);font-weight:700;text-decoration:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.done-msg{text-align:center;color:var(--mute);padding:40px 0}
+.modal{position:fixed;inset:0;z-index:10;background:color-mix(in srgb,var(--bg) 84%,transparent);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow-y:auto}
+.pop{width:min(100%,420px);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 24px 24px;text-align:center}
+.pop .eyebrow{font-size:14px;color:var(--mute);margin:0}
+.pop .big{font:900 clamp(84px,24vw,120px)/.95 "Big Shoulders Display",Impact,sans-serif;color:var(--ember);font-variant-numeric:tabular-nums;margin:10px 0 0}
+.pop .of{font-size:15px;color:var(--mute);margin:2px 0 0}
+.pop .verdict{font:900 clamp(32px,8vw,40px)/1.02 "Big Shoulders Display",Impact,sans-serif;margin:18px 0 0;text-transform:uppercase;color:var(--ink)}
+.pop .row{justify-content:center}
+.pop .row button{flex:1 1 140px;padding:14px 10px;white-space:nowrap;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.stats div{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 6px}
+.stats b{display:block;font:900 26px/1 "Big Shoulders Display",Impact,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.stats small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.pop .next{margin:14px 0 0;font-size:14px;color:var(--mute)}
+.pop .next b{color:var(--ink)}
+.pop #msg{width:100%}.pop #msg:empty{display:none}
+
+/* Histogram (preview) */
+.dist{margin:16px 0 0;text-align:left}
+.dist .beat{font:800 15px/1.3 Inter,sans-serif;color:var(--ink);margin:0 0 10px;text-align:center}
+.dist .beat b{color:var(--ember);font-weight:900}
+.dist .cap{font-size:12px;color:var(--mute);text-align:center;margin:6px 0 0}
+/* A: bars */
+.bars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;align-items:end;height:84px;padding:0 2px}
+.bars i{display:block;border-radius:4px 4px 1px 1px;background:color-mix(in srgb,var(--pri) 45%,var(--raise));min-height:3px}
+.bars i.me{background:var(--ember)}
+.bars-x{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px;padding:0 2px}
+/* B: rows */
+.rows{display:grid;gap:4px}
+.rows .r{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center;font:700 12px Inter,sans-serif;color:var(--mute)}
+.rows .r span{text-align:right}
+.rows .r em{display:block;font-style:normal;background:var(--raise);border:1px solid var(--line);border-radius:4px;color:var(--ink);padding:2px 6px;text-align:right;min-width:26px;box-sizing:border-box}
+.rows .r.me span{color:var(--ink)}
+.rows .r.me em{background:var(--ember);border-color:var(--ember);color:#fff}
+/* C: curve */
+.curve{position:relative}
+.curve svg{display:block;width:100%;height:96px;overflow:visible}
+.curve .pill{display:inline-block;background:var(--ember);color:#fff;font:900 22px/1 "Big Shoulders Display",Impact,sans-serif;padding:6px 12px 4px;border-radius:8px;letter-spacing:.02em}
+.curve .head{text-align:center;margin-bottom:8px}
+.curve .head small{display:block;font-size:13px;color:var(--mute);margin-top:6px}
+/* preview controls */
+.pv{position:fixed;left:0;right:0;top:0;z-index:30;background:#000;border-bottom:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 13px Inter,sans-serif;color:var(--mute)}
+.pv button{min-height:32px;padding:6px 10px;font-size:13px;border-radius:8px;background:var(--raise);border:1px solid var(--line);color:var(--ink)}
+.pv button.on{background:var(--pri);border-color:var(--pri)}
+.pv .sep{width:10px}
+.modal{padding-top:96px!important}
+@media(prefers-reduced-motion:reduce){.fill,.mark,.gap,.anim .pts,.anim .facts,.anim .row{transition:none}}
+.about{padding-block:8px 40px}.about h2{font:900 22px/1.1 "Big Shoulders Display",Impact,sans-serif;color:var(--mute);margin:0 0 6px}.about p{font-size:14px;line-height:1.55;color:var(--mute);max-width:68ch;margin:0}
+@media(max-width:600px){table{font-size:13px}td{padding:7px 4px}.score{text-align:left}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="hwrap">
+    <div>
+      <h1>Ballpark</h1>
+      <p class="sub">10 sports numbers nobody knows. Get close.</p>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="score"><b id="total">0</b><span>of 10,000 points</span></div>
+  </div>
+</header>
+
+<main class="band"><div class="wrap" id="app"></div></main>
+<footer class="band about"><div class="wrap">
+  <h2>How to play Ballpark</h2>
+  <p>Ballpark is a free daily sports trivia game. Every day at 4am ET there are 10 new questions about NBA, NFL, MLB and other sports stats: career totals, single seasons, contracts, ages and records. Type your best guess. An exact answer scores 1,000 points, and you lose points the further off you are, so getting close still counts. Finish all 10, see how much ball you know, and share your score with friends.</p>
+</div></footer>
+
+<script>
+{
+const SETS = {
+  "2026-12-11": [
+    {sport:"NBA",q:"How many points per game did Allen Iverson average in his 2000-01 MVP season? (Decimals allowed)",a:31.1,unit:"points per game",src:"NBA.com",url:"https://www.nba.com/news/legendary-moments-history-allen-iverson-wins-mvp-2001-season"},
+    {sport:"NFL",q:"How many rushing yards did Derrick Henry gain in the 2020 regular season?",a:2027,unit:"yards",src:"CBS Sports",url:"https://www.cbssports.com/nfl/news/nfl-honors-titans-derrick-henry-wins-2020-ap-offensive-player-of-the-year-after-rushing-for-over-2000-yards"},
+    {sport:"Soccer",q:"How old was Cristiano Ronaldo when he won his first Ballon d'Or in 2008?",a:23,unit:"years old",src:"Sports Illustrated",url:"https://www.si.com/soccer/the-youngest-ballon-dor-winners-ever"},
+    {sport:"MLB",q:"How many strikeouts did Nolan Ryan record in his career?",a:5714,unit:"strikeouts",src:"Guinness World Records",url:"https://www.guinnessworldrecords.com/world-records/75365-most-strikeouts-in-a-major-league-baseball-career"},
+    {sport:"NBA",q:"How many NBA championships did role player Robert Horry win?",a:7,unit:"championships",src:"Bleacher Report",url:"https://bleacherreport.com/articles/10089462-robert-horry-keeps-7-nba-championship-rings-in-safe-box-im-the-only-1-with-a-key"},
+    {sport:"Golf",q:"How old was Phil Mickelson when he won the 2021 PGA Championship?",a:50,unit:"years old",src:"PGA Tour",url:"https://www.pgatour.com/article/news/daily-wrapup/2021/05/23/phil-mickelson-wins-pga-championship-to-become-oldest-major-champion"},
+    {sport:"NFL",q:"How many consecutive regular-season starts did Brett Favre make before his streak ended?",a:297,unit:"starts",src:"ESPN",url:"https://www.espn.com/blog/statsinfo/post/_/id/13959/favres-start-streaks-ends-at-297"},
+    {sport:"MLB",q:"How many home runs did David Ortiz hit in his career?",a:541,unit:"home runs",src:"SABR",url:"https://sabr.org/gamesproj/game/september-30-2016-david-ortiz-hits-541st-and-final-home-run/"},
+    {sport:"NBA",q:"How many regular-season points did Dwyane Wade score in his career?",a:23165,unit:"points",src:"Land of Basketball",url:"https://www.landofbasketball.com/nba_players_rankings/all_time/dwyane_wade.htm"},
+    {sport:"College football",q:"How many national championships did Nick Saban win as a head coach?",a:7,unit:"national titles",src:"CBS Sports",url:"https://www.cbssports.com/college-football/news/nick-saban-retires-seven-time-national-championship-winning-coach-72-exits-alabama-after-17-seasons/"}
+  ],
+  "2026-12-10": [
+    {sport:"NBA",q:"How many triple-doubles did Russell Westbrook record in his record-setting 2016-17 season?",a:42,unit:"triple-doubles",src:"NBA.com",url:"https://www.nba.com/news/oklahoma-city-russell-westbrook-sets-nba-single-season-triple-double-record"},
+    {sport:"NFL",q:"How many touchdown passes did Patrick Mahomes throw in his 2018 MVP season?",a:50,unit:"touchdown passes",src:"NFL.com",url:"https://www.nfl.com/news/patrick-mahomes-tosses-50th-touchdown-pass-of-2018-0ap3000001005879"},
+    {sport:"NHL",q:"How many goals did Wayne Gretzky score in the 1981-82 regular season?",a:92,unit:"goals",src:"NHL.com",url:"https://www.nhl.com/news/this-date-in-nhl-history-march-28-279850440"},
+    {sport:"MLB",q:"How many home runs did Ken Griffey Jr. hit in his career?",a:630,unit:"home runs",src:"Baseball Hall of Fame",url:"https://baseballhall.org/hall-of-famers/griffey-jr-ken"},
+    {sport:"NBA",q:"What was Michael Jordan's career regular-season scoring average? (Decimals allowed)",a:30.1,unit:"points per game",src:"Guinness World Records",url:"https://www.guinnessworldrecords.com/world-records/64639-highest-point-scoring-average-in-an-nba-career"},
+    {sport:"Boxing",q:"How many professional fights did Muhammad Ali win?",a:56,unit:"wins",src:"Fox News",url:"https://www.foxnews.com/sports/muhammad-alis-boxing-record-56-wins-5-losses-37-knockouts"},
+    {sport:"NFL",q:"How many rushing yards did Barry Sanders gain in his 1997 season?",a:2053,unit:"yards",src:"Detroit Lions",url:"https://www.detroitlions.com/news/o-hara-looking-back-at-sanders-2-053-yard-season-19287131"},
+    {sport:"MLB",q:"How old was Bryce Harper when he was named 2015 NL MVP?",a:23,unit:"years old",src:"CBS Sports",url:"https://www.cbssports.com/mlb/news/nationals-bryce-harper-unanimous-choice-as-2015-nl-mvp"},
+    {sport:"NBA",q:"How many regular-season points did Karl Malone score in his career?",a:36928,unit:"points",src:"NBA.com",url:"https://www.nba.com/history/legends/profiles/karl-malone"},
+    {sport:"Tennis",q:"How many Wimbledon singles titles did Roger Federer win?",a:8,unit:"titles",src:"Fox Sports",url:"https://amp.foxsports.com/stories/tennis/a-look-back-at-roger-federers-record-8-wimbledon-titles"}
+  ],
+  "2026-12-09": [
+    {sport:"NBA",q:"How many points per game did James Harden average in the 2018-19 season, when he won the scoring title? (Decimals allowed)",a:36.1,unit:"points per game",src:"NBA.com",url:"https://www.nba.com/news/2018-19-nba-scoring-champion-james-harden"},
+    {sport:"NFL",q:"How many touchdown passes did Peyton Manning throw in his regular-season career?",a:539,unit:"touchdown passes",src:"CBS Sports",url:"https://www.cbssports.com/nfl/news/peyton-manning-turns-47-five-fast-facts-about-the-hall-of-fame-qb-on-his-birthday"},
+    {sport:"Golf",q:"By how many strokes did Tiger Woods win the 2000 U.S. Open at Pebble Beach?",a:15,unit:"strokes",src:"Golf Monthly",url:"https://www.golfmonthly.com/features/the-game/tiger-woods-wins-us-open-15-strokes-64049"},
+    {sport:"MLB",q:"How many hits did Derek Jeter finish his career with?",a:3465,unit:"hits",src:"CBS Sports",url:"https://www.cbssports.com/mlb/news/derek-jeter-ends-career-with-3465-hits"},
+    {sport:"NBA",q:"What is Damian Lillard's career-high points in a single game?",a:71,unit:"points",src:"NBA.com",url:"https://www.nba.com/news/damian-lillard-scores-career-high-franchise-record-71-points-in-win-over-rockets"},
+    {sport:"Soccer",q:"How many goals did Lionel Messi score in the 2012 calendar year (club and country)?",a:91,unit:"goals",src:"FC Barcelona",url:"https://www.fcbarcelona.com/en/news/1146881/"},
+    {sport:"NFL",q:"How many Super Bowls did Tom Brady play in?",a:10,unit:"Super Bowls",src:"Guinness World Records",url:"https://www.guinnessworldrecords.com/world-records/513370-most-super-bowl-appearances-by-a-quarterback"},
+    {sport:"MLB",q:"How much was Juan Soto's 2024 contract with the Mets worth, in millions of dollars?",a:765,unit:"million dollars",src:"MLB.com",url:"https://www.mlb.com/amp/news/juan-soto-agrees-to-contract-with-mets.html"},
+    {sport:"NBA",q:"How many regular-season blocks did Hakeem Olajuwon record in his career?",a:3830,unit:"blocks",src:"NBA.com",url:"https://www.nba.com/news/houston-rockets-all-time-blocks-leaders"},
+    {sport:"Gymnastics",q:"How many total Olympic medals (gold, silver and bronze) had Simone Biles won through the 2024 Paris Games?",a:11,unit:"medals",src:"NPR",url:"https://www.npr.org/2024/08/05/g-s1-15360/simone-biles-silver-olympics-paris"}
+  ],
+  "2026-12-08": [
+    {sport:"NBA",q:"How many points per game did Kevin Durant average in his 2013-14 MVP season? (Decimals allowed)",a:32.0,unit:"points per game",src:"NBA.com",url:"https://pr.nba.com/kevin-durant-2013-14-kia-nba-mvp"},
+    {sport:"MLB",q:"How many home runs did Shohei Ohtani hit in his 2024 \"50-50\" season?",a:54,unit:"home runs",src:"MLB.com",url:"https://www.mlb.com/video/shohei-ohtani-s-54-homers-59-stolen-bags-from-2024"},
+    {sport:"NFL",q:"How many rushing yards did Adrian Peterson gain in his career?",a:14918,unit:"yards",src:"NFL.com",url:"https://www.nfl.com/players/adrian-peterson/stats/career"},
+    {sport:"Tennis",q:"How many French Open titles did Rafael Nadal win?",a:14,unit:"titles",src:"Roland-Garros",url:"https://www.rolandgarros.com/en-us/article/rafael-nadal-numbers-figures-14-roland-garros-records-clay-victories"},
+    {sport:"NBA",q:"How much was Giannis Antetokounmpo's 2020 supermax extension with the Bucks worth, in millions of dollars?",a:228,unit:"million dollars",src:"CBS Sports",url:"https://www.cbssports.com/nba/news/giannis-antetokounmpo-signing-historic-supermax-extension-with-bucks-worth-reported-228-2m-over-five-years/"},
+    {sport:"Swimming",q:"How many total Olympic medals (gold, silver and bronze) did Michael Phelps win?",a:28,unit:"medals",src:"Guinness World Records",url:"https://www.guinnessworldrecords.com/world-records/most-olympic-medals-won-men"},
+    {sport:"MLB",q:"How many home runs did Albert Pujols hit in his career?",a:703,unit:"home runs",src:"MLB.com",url:"https://www.mlb.com/news/albert-pujols-hits-career-home-run-no-703"},
+    {sport:"NHL",q:"How old was Sidney Crosby when he won his first Stanley Cup?",a:21,unit:"years old",src:"Sportskeeda",url:"https://sportskeeda.com/ice-hockey/sidney-crosby-first-stanley-cup"},
+    {sport:"NBA",q:"How many regular-season rebounds did Tim Duncan grab in his career?",a:15091,unit:"rebounds",src:"Land of Basketball",url:"https://www.landofbasketball.com/nba_players_rankings/all_time/tim_duncan.htm"},
+    {sport:"NFL",q:"How many receiving yards did Calvin Johnson have in his record-setting 2012 season?",a:1964,unit:"yards",src:"CBS Sports",url:"https://www.cbssports.com/nfl/news/calvin-johnson-lions-nfl-single-season-receiving-yards-record-whos-next"}
+  ],
+  "2026-12-07": [
+    {sport:"NBA",q:"How many regular-season points did Dirk Nowitzki score in his career?",a:31560,unit:"points",src:"Land of Basketball",url:"https://www.landofbasketball.com/nba_players_rankings/all_time/dirk_nowitzki.htm"},
+    {sport:"MLB",q:"How many bases did Ronald Acu\u00f1a Jr. steal in the 2023 season?",a:73,unit:"stolen bases",src:"CBS Sports",url:"https://www.cbssports.com/mlb/news/braves-cap-incredible-2023-regular-season-with-two-young-stars-setting-franchise-records"},
+    {sport:"NFL",q:"How many passing yards did Drew Brees throw for in his regular-season career?",a:80358,unit:"yards",src:"CBS Sports",url:"https://www.cbssports.com/nfl/news/drew-brees-by-the-numbers-all-the-insane-nfl-records-legendary-saints-qb-owns-after-20-year-career"},
+    {sport:"Tennis",q:"How many WTA singles titles did Serena Williams win in her career?",a:73,unit:"titles",src:"WTA",url:"https://www.wtatennis.com/news/4512405/the-numbers-behind-serena-williams-remarkable-career"},
+    {sport:"NBA",q:"How much was Stephen Curry's 2017 five-year contract with the Warriors worth, in millions of dollars?",a:201,unit:"million dollars",src:"ESPN",url:"https://africa.espn.com/nba/story/_/id/19779626/golden-state-warriors-star-stephen-curry-inks-super-max-contract-five-years-201-million"},
+    {sport:"NHL",q:"How many goals did Alex Ovechkin score in the 2007-08 regular season?",a:65,unit:"goals",src:"The Hockey News",url:"https://thehockeynews.com/news/caps-alex-ovechkin-did-it-all-in-2007-08-nhl-regular-season"},
+    {sport:"MLB",q:"How many saves did Mariano Rivera record in his career?",a:652,unit:"saves",src:"StatMuse",url:"https://statmuse.com/mlb/ask/how-many-saves-did-mariano-rivera-have"},
+    {sport:"Golf",q:"How old was Jack Nicklaus when he won the 1986 Masters?",a:46,unit:"years old",src:"Sky Sports",url:"https://www.skysports.com/golf/news/12176/12117065/masters-moments-jack-nicklaus-at-46-wins-18th-major-in-1986-contest"},
+    {sport:"NBA",q:"What was Shaquille O'Neal's career free-throw percentage? (Decimals allowed)",a:52.7,unit:"percent",src:"Sportskeeda",url:"https://sportskeeda.com/basketball/news-what-shaquille-o-neal-s-free-throw-percentage-taking-closer-look"},
+    {sport:"NFL",q:"How many points did the 2013 Denver Broncos score in the regular season?",a:606,unit:"points",src:"ESPN",url:"https://global.espn.com/nfl/story/_/id/38492638/denver-broncos-peyton-manning-nfl-record-606-points-2013-season"}
+  ],
+  "default": [
+    {sport:"NBA",q:"How many regular-season points did Larry Bird score in his career?",a:21791,unit:"points",src:"Basketball-Reference",url:"https://www.basketball-reference.com/players/b/birdla01.html"},
+    {sport:"NHL",q:"How many regular-season assists did Wayne Gretzky record in the NHL?",a:1963,unit:"assists",src:"Hockey-Reference",url:"https://www.hockey-reference.com/players/g/gretzwa01.html"},
+    {sport:"NFL",q:"How many career receiving yards did Jerry Rice finish with?",a:22895,unit:"yards",src:"Pro Football Hall of Fame",url:"https://www.profootballhof.com/players/jerry-rice/"},
+    {sport:"NBA",q:"How many career rebounds did Wilt Chamberlain grab?",a:23924,unit:"rebounds",src:"Basketball-Reference",url:"https://www.basketball-reference.com/leaders/trb_progress.html"},
+    {sport:"MLB",q:"How many bases did Rickey Henderson steal in his career?",a:1406,unit:"steals",src:"MLB.com",url:"https://www.mlb.com/player/115749"},
+    {sport:"MLB",q:"How many times did Barry Bonds walk in his career?",a:2558,unit:"walks",src:"ESPN",url:"https://www.espn.com/mlb/history/leaders/_/sort/walks"},
+    {sport:"NFL",q:"How many career rushing yards did Emmitt Smith gain?",a:18355,unit:"yards",src:"NFL.com",url:"https://www.nfl.com/players/emmitt-smith/stats"},
+    {sport:"MLB",q:"How many MLB hits did Ichiro Suzuki collect (not counting Japan)?",a:3089,unit:"hits",src:"Baseball Hall of Fame",url:"https://baseballhall.org/hall-of-famers/suzuki-ichiro"},
+    {sport:"NHL",q:"How many NHL regular-season goals did Gordie Howe score?",a:801,unit:"goals",src:"Hockey-Reference",url:"https://hockey-reference.com/players/h/howego01.html"},
+    {sport:"NBA",q:"How many career assists did John Stockton dish out?",a:15806,unit:"assists",src:"NBA.com",url:"https://www.nba.com/news/top-5-all-time-utah-jazz-assist-leaders"}
+  ]
+};
+const pad = n => String(n).padStart(2,"0");
+// A new day starts at 4am US Eastern for everyone.
+const today = new Date(Date.now() - 4 * 3600 * 1000).toLocaleDateString("en-CA", {timeZone: "America/New_York"});
+const past = Object.keys(SETS).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= today).sort();
+const Q = SETS[today] || (past.length ? SETS[past[past.length-1]] : SETS["default"]);
+const KEY = "ballpark-histpreview-" + today + "-" + Q.map(q => q.a).join(".");
+const fmt = n => Number(n).toLocaleString("en-US", {maximumFractionDigits: 1});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const track = () => {}; // preview: no analytics
+const score = (g,a) => Math.round(Math.max(0, 1 - Math.abs(g-a)/a) * 1000);
+
+let st = {i:0, guesses:[], revealed:false};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.guesses)) st = s; } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
+window.claude?.hot?.snapshot?.(() => st);
+
+const app = document.getElementById("app");
+const total = () => st.guesses.reduce((t,g,k) => t + score(g, Q[k].a), 0);
+
+function header(){
+  document.getElementById("total").textContent = fmt(total());
+  document.getElementById("dots").innerHTML = Q.map((_,k) =>
+    `<span class="dot ${k < st.guesses.length ? "done" : k === st.i ? "now" : ""}"></span>`).join("");
+}
+
+const tierColor = p => p>=900 ? "#22C55E" : p>=800 ? "#EAB308" : p>=650 ? "#F97316" : "#EF4444";
+const clampPct = v => Math.min(Math.max(v,8),92);
+function meter(g,a,anim){
+  const max = Math.max(a*2, g*1.1);
+  const pa = a/max*100, pg = Math.min(g/max*100, 100);
+  const lo = Math.min(pa,pg), hi = Math.max(pa,pg);
+  return `<div class="meter" aria-hidden="true" data-max="${max}">
+    <div class="rail"></div>
+    ${anim ? `<div class="run" style="width:0%"></div>` : ""}
+    <div class="${anim ? "gap" : "fill"}" style="left:${lo}%;width:${Math.max(hi-lo,0.8)}%;${anim ? `background:${tierColor(score(g,a))}` : ""}"></div>
+    <div class="mark ans" style="left:${clampPct(pa)}%">Answer ${fmt(a)}<i></i></div>
+    <div class="mark you" style="left:${anim ? clampPct(0) : clampPct(pg)}%"><i></i>You <span class="yv">${anim ? "0" : fmt(g)}</span></div>
+  </div>`;
+}
+
+// Count up from 0 to the guess, flying past the answer marker if the guess is over it.
+function playReveal(g,a){
+  const r = document.querySelector(".reveal");
+  if (!r) return;
+  const m = r.querySelector(".meter"), max = Number(m.dataset.max);
+  const run = r.querySelector(".run"), you = r.querySelector(".mark.you"), yv = r.querySelector(".yv"), ans = r.querySelector(".mark.ans");
+  const pg = Math.min(g/max*100, 100), dec = String(g).includes(".") || String(a).includes(".");
+  document.getElementById("total").textContent = fmt(total() - score(g,a)); // hold the new points until the reveal ends
+  const D = 1150, t0 = performance.now();
+  let raf, finished = false;
+  const show = v => {
+    const p = Math.min(v/max*100, 100);
+    run.style.width = p + "%";
+    you.style.left = clampPct(p) + "%";
+    yv.textContent = fmt(dec ? Math.round(v*10)/10 : Math.round(v));
+    if (v >= a) ans.classList.add("on");
+  };
+  const end = () => {
+    if (finished) return; finished = true;
+    cancelAnimationFrame(raf); show(g);
+    ans.classList.add("on"); r.classList.add("end"); header();
+    if (score(g,a) >= NAIL) bang(r, true);
+    r.removeEventListener("click", end);
+  };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { end(); return; }
+  const step = now => {
+    const k = Math.min((now - t0)/D, 1), e = 1 - Math.pow(1-k, 3);
+    show(g*e);
+    k < 1 ? raf = requestAnimationFrame(step) : setTimeout(end, 120);
+  };
+  raf = requestAnimationFrame(step);
+  r.addEventListener("click", end);
+}
+
+function round(fresh){
+  const q = Q[st.i], g = st.guesses[st.i], done = st.revealed;
+  app.innerHTML = `<article class="card">
+    <div class="top"><span class="sport">${esc(q.sport)}</span><span>Round ${st.i+1} of ${Q.length}</span></div>
+    <div class="body">
+      <h2 class="q">${esc(q.q)}</h2>
+      ${done ? "" : `<form id="f">
+        <input id="guess" inputmode="decimal" autocomplete="off" placeholder="Your guess" aria-label="Your guess">
+        <button>Lock it in</button>
+      </form>
+      <p class="hint">Exactly right scores 1,000. You lose points by how far off you are; more than double the answer scores 0.</p>`}
+      ${done ? reveal(q,g,fresh) : ""}
+    </div></article>
+    <p class="note">Every answer is checked against the linked source.</p>`;
+  header();
+  if (done && !fresh && score(g, q.a) >= NAIL) bang(document.querySelector(".reveal"), false);
+  if (!done) {
+    const inp = document.getElementById("guess");
+    inp.focus();
+    inp.addEventListener("input", () => {
+      const raw = inp.value.replace(/[^\d.]/g, "");
+      const [whole, ...rest] = raw.split(".");
+      const dec = rest.length ? "." + rest.join("").slice(0, 2) : "";
+      inp.value = whole ? Number(whole).toLocaleString("en-US") + dec : (dec ? "0" + dec : "");
+    });
+    document.getElementById("f").addEventListener("submit", e => {
+      e.preventDefault();
+      const v = Number(inp.value.replace(/[^\d.]/g, ""));
+      if (!v) { inp.focus(); return; }
+      if (st.i === 0) track("game-started");
+      st.guesses[st.i] = v; st.revealed = true; save(); round(true); playReveal(v, Q[st.i].a);
+      const r = document.querySelector(".reveal");
+      if (r && r.getBoundingClientRect().bottom > innerHeight) r.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+    });
+  } else {
+    document.getElementById("next").addEventListener("click", () => {
+      st.revealed = false; st.i++; save();
+      st.i >= Q.length ? results() : round();
+      window.scrollTo(0, 0);
+    });
+  }
+}
+
+// BANG! stamp for a nailed answer (980+). No sound, no vibration.
+const NAIL = 980;
+function bang(r, animate){
+  const el = document.createElement("div");
+  el.className = "bang"; el.textContent = "BANG!";
+  r.classList.add("nailed");
+  r.appendChild(el);
+  if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches || !el.animate) return;
+  const card = r.closest(".card"), rest = "rotate(-9deg) scale(1)";
+  const slam = [
+    {transform:"rotate(-16deg) scale(2.6)", opacity:0},
+    {transform:"rotate(-9deg) scale(.9)", opacity:1, offset:.72},
+    {transform:rest, opacity:1}
+  ];
+  const recoil = [{transform:rest, opacity:1}, {transform:"rotate(-3deg) scale(.55) translateY(-6px)", opacity:.25}];
+  const shake = () => card.animate([{transform:"none"},{transform:"translate(-5px,2px)"},{transform:"translate(4px,-2px)"},{transform:"translate(-2px,1px)"},{transform:"none"}], {duration:240});
+  const times = 1;
+  let t = 0;
+  for (let n = 0; n < times; n++) {
+    if (n > 0) { el.animate(recoil, {duration:140, delay:t, easing:"ease-out", fill:"both"}); t += 140; }
+    el.animate(slam, {duration:300, delay:t, easing:"cubic-bezier(.5,0,.75,0)", fill:"both"});
+    setTimeout(shake, t + 230);
+    t += 300 + 90;
+  }
+}
+
+function reveal(q,g,anim){
+  const p = score(g,q.a), off = Math.abs(g-q.a)/q.a*100;
+  const word = p >= 980 ? "Nailed it." : p >= 900 ? "Great guess." : p >= 700 ? "Solid." : p >= 500 ? "Off the mark." : "You really hate to see that.";
+  return `<div class="reveal${anim ? " anim" : ""}">
+    <div class="pts"><b>${fmt(p)}</b><span>points. ${word}</span></div>
+    ${meter(g,q.a,anim)}
+    ${anim ? `<p class="skip">Tap to skip</p>` : ""}
+    <div class="facts">
+      <div><small>Real answer</small><strong>${fmt(q.a)}</strong></div>
+      <div><small>Your guess</small><strong>${fmt(g)}</strong></div>
+      <div><small>Off by</small><strong>${off.toFixed(1)}%</strong></div>
+    </div>
+    <div class="row"><button id="next">${st.i+1 < Q.length ? "Next question" : "See my score"}</button>
+    <span class="src">Source: <a href="${esc(q.url)}">${esc(q.src)}</a></span></div>
+  </div>`;
+}
+
+// Set this once the game is live on fusedviews.com; it is added to the share text.
+const SITE_URL = "https://ballpark.fusedviews.com";
+// First name in each list is the level's main name (used for analytics). Players get a random one.
+const TIERS = [
+  {min:9000, names:["Certified Ball Knower","Elite ball knowledge","Hall of Fame ball knower","Encyclopedia Jones","Ball Knower City, Utah","Ball sommelier","Doctorate in ball"]},
+  {min:8000, names:["You know ball","You know ball fr","Ball knower confirmed","Knows ball. Period.","Big ball brain","Ball IQ checks out","Sixth man of the year","Ball respects you"]},
+  {min:7000, names:["You know some ball","Some ball knowledge detected","Ball knower in training","You know a lil ball","Ball IQ: above average","Ball curious","Associate's degree in ball","Solid role player","Ball knowledge: playoff bubble","Ball knower on a two-way contract","Ball tolerates you"]},
+  {min:6000, names:["Casual ball watcher","Casual ball enjoyer","Highlights-only ball","Ball on mute","Background ball watcher","Ball tourist","Fantasy team on autodraft","Bandwagon fan, certified","Practice squad ball knower"]},
+  {min:5000, names:["You've heard of ball","Heard of ball once","You've seen a ball","Ball-adjacent","Ball rumors only","Ball's distant cousin","Ball has left you on read","Please return your jersey"]},
+  {min:0, names:["You do NOT know ball","Ball? Never met her","Zero ball detected","Ball does not know you","Ball knowledge not found","Negative ball knowledge","Ball filed a restraining order"]}
+];
+const tierFor = t => TIERS.find(x => t >= x.min);
+
+const STATS_KEY = "ballpark-histpreview-stats";
+function loadStats(){ try { const v = JSON.parse(localStorage.getItem(STATS_KEY)); if (v && v.days) return v; } catch(e) {} return {days:{}}; }
+function untilNext(){
+  // seconds until the next 4am Eastern rollover
+  const p = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York", hour12:false, hour:"2-digit", minute:"2-digit", second:"2-digit"})
+    .formatToParts(new Date(Date.now() - 4 * 3600 * 1000));
+  const g = k => Number(p.find(x => x.type === k).value) % 24;
+  const left = 86400 - (g("hour") * 3600 + g("minute") * 60 + g("second"));
+  const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60);
+  return h ? `${h}h ${m}m` : `${Math.max(1, m)}m`;
+}
+let nextTimer = null;
+
+function confetti(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas");
+  c.setAttribute("aria-hidden", "true");
+  c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50";
+  document.body.appendChild(c);
+  const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  c.width = W * dpr; c.height = H * dpr;
+  const x = c.getContext("2d"); x.scale(dpr, dpr);
+  const colors = ["#F97316", "#6D28D9", "#22C55E", "#EAB308", "#F4F1FA", "#EF4444"];
+  const bits = Array.from({length: 170}, () => ({
+    x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35,
+    vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 15 - 5,
+    w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+    r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+    c: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  const start = performance.now();
+  const frame = now => {
+    const el = now - start;
+    x.clearRect(0, 0, W, H);
+    x.globalAlpha = el > 2600 ? Math.max(0, 1 - (el - 2600) / 900) : 1;
+    for (const b of bits) {
+      b.vy += 0.35; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+      x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.c;
+      x.fillRect(-b.w / 2, -b.h / 2, b.w, b.h * Math.abs(Math.cos(b.r * 2)) + 1); x.restore();
+    }
+    if (el < 3500) requestAnimationFrame(frame); else c.remove();
+  };
+  requestAnimationFrame(frame);
+}
+
+
+// ---- PREVIEW: mock distribution of today's scores (500-point bins, 0..9,999) ----
+const MOCK = [0,0,1,0,1,1,1,0,1,1,4,9,15,28,46,58,60,43,18,6];
+let VIEW = "a";
+function beatPct(t){
+  const total = MOCK.reduce((a,b)=>a+b,0); let below = 0;
+  for (let k=0;k<MOCK.length;k++){ const lo=k*500, hi=lo+500;
+    if (t>=hi) below += MOCK[k]; else if (t>lo) below += MOCK[k]*(t-lo)/500; }
+  return Math.max(1, Math.min(99, Math.round(100*below/total)));
+}
+function distBlock(t){
+  const pct = beatPct(t), total = MOCK.reduce((a,b)=>a+b,0);
+  const ten = Array.from({length:10},(_,k)=>MOCK[2*k]+MOCK[2*k+1]);
+  const meBin = Math.min(9, Math.floor(t/1000));
+  if (VIEW === "a") {
+    const mx = Math.max(...ten);
+    return `<div class="dist"><p class="beat">You beat <b>${pct}%</b> of players today</p>
+      <div class="bars" aria-hidden="true">${ten.map((c,k)=>`<i class="${k===meBin?"me":""}" style="height:${Math.max(4,c/mx*100)}%"></i>`).join("")}</div>
+      <div class="bars-x"><span>0</span><span>5k</span><span>10k</span></div>
+      <p class="cap">${fmt(total)} players so far</p></div>`;
+  }
+  if (VIEW === "b") {
+    const mx = Math.max(...ten.slice(5));
+    const rows = [9,8,7,6,5].map(k=>{ const c = k===5 ? ten.slice(0,6).reduce((a,b)=>a+b,0) : ten[k];
+      const me = k===5 ? meBin<=5 : meBin===k;
+      return `<div class="r${me?" me":""}"><span>${k===9?"9k+":k===5?"<6k":k+"k"}</span><em style="width:${Math.max(8,c/Math.max(mx,c)*100)}%">${fmt(c)}</em></div>`; }).join("");
+    return `<div class="dist"><p class="beat">Better than <b>${pct}%</b> of today's players</p><div class="rows">${rows}</div></div>`;
+  }
+  // C: curve
+  const W=300,H=80, mx=Math.max(...MOCK);
+  const pts = MOCK.map((c,k)=>[ (k+0.5)/MOCK.length*W, H - c/mx*(H-6) ]);
+  const line = "M0,"+H+" L"+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" L")+" L"+W+","+H;
+  const x = Math.min(W, t/10000*W);
+  return `<div class="dist curve"><div class="head"><span class="pill">TOP ${100-pct}%</span><small>Better than ${pct}% of ${fmt(total)} players today</small></div>
+    <svg viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><clipPath id="lt"><rect x="0" y="0" width="${x}" height="${H}"/></clipPath></defs>
+      <path d="${line} Z" fill="var(--raise)" stroke="var(--line)"/>
+      <path d="${line} Z" fill="color-mix(in srgb,var(--pri) 55%,transparent)" clip-path="url(#lt)"/>
+      <line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="var(--ember)" stroke-width="3"/>
+      <text x="${Math.min(W-14,Math.max(14,x))}" y="${H+13}" fill="var(--ember)" font-size="11" font-weight="800" text-anchor="middle" font-family="Inter,sans-serif">YOU</text>
+    </svg></div>`;
+}
+
+function results(){
+  const t = total(), tier = tierFor(t);
+  const stats = loadStats();
+  if (!(today in stats.days)) { stats.days[today] = t; try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch(e) {} }
+  const vals = Object.values(stats.days).filter(v => typeof v === "number");
+  const played = vals.length, avg = Math.round(vals.reduce((a, b) => a + b, 0) / Math.max(1, played)), best = Math.max(...vals);
+  if (!st.verdict || !tier.names.includes(st.verdict)) {
+    st.verdict = tier.names[Math.floor(Math.random() * tier.names.length)];
+    save();
+  }
+  tier.name = tier.names[0];
+  const verdict = st.verdict;
+  const celebrate = !st.finished && t >= 9000;
+  if (!st.finished) {
+    st.finished = true; save();
+    track("game-finished");
+    track("verdict-" + tier.name.toLowerCase().replace(/[^a-z]+/g, "-"));
+  }
+  const blocks = st.guesses.map((g,k) => { const p = score(g,Q[k].a); return p>=900?"🟩":p>=800?"🟨":p>=650?"🟧":"🟥"; }).join("");
+  const share = `Ballpark ${today}\n${fmt(t)} / 10,000\n${verdict}\n${blocks}` + (SITE_URL ? `\n${SITE_URL}` : "");
+  app.innerHTML = `<p class="done-msg">That's it for today. New questions tomorrow.</p>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Your final score">
+      <div class="pop">
+        <p class="eyebrow">Final score · ${today}</p>
+        <p class="big">${fmt(t)}</p>
+        <p class="of">of 10,000</p>
+        <h2 class="verdict">${esc(verdict)}</h2>
+        ${distBlock(t)}
+        <div class="share" id="share" aria-label="Shareable result">
+          <div class="s1">Ballpark ${esc(today)}</div>
+          <div class="s2">${fmt(t)} / 10,000</div>
+          <div class="s2">${esc(verdict)}</div>
+          <div class="s3">${blocks}</div>
+          ${SITE_URL ? `<a class="s4" href="${esc(SITE_URL)}">${esc(SITE_URL.replace(/^https?:\/\//, ""))}</a>` : ""}
+        </div>
+        <div class="row"><button id="copy">Copy result</button><button class="ghost" id="audit">See every answer</button><span class="src" id="msg" aria-live="polite"></span></div>
+        <div class="stats">
+          <div><b>${fmt(played)}</b><small>Played</small></div>
+          <div><b>${fmt(avg)}</b><small>Average</small></div>
+          <div><b>${fmt(best)}</b><small>Best</small></div>
+        </div>
+        <p class="next">New questions in <b id="next">${untilNext()}</b></p>
+      </div>
+    </div>`;
+  header();
+  if (celebrate) confetti();
+  clearInterval(nextTimer);
+  nextTimer = setInterval(() => { const el = document.getElementById("next"); if (el) el.textContent = untilNext(); else clearInterval(nextTimer); }, 30000);
+  document.getElementById("copy").addEventListener("click", async () => {
+    const m = document.getElementById("msg");
+    track("shared");
+    try { await navigator.clipboard.writeText(share); m.textContent = "Copied."; }
+    catch(e) { const r = document.createRange(); r.selectNodeContents(document.getElementById("share")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); m.textContent = "Select the text above and copy it."; }
+  });
+  document.getElementById("audit").addEventListener("click", () => { track("audit-opened"); audit(); });
+}
+
+function audit(){
+  app.innerHTML = `<article class="card"><div class="top"><span class="sport">Full audit</span><span>${today}</span></div>
+    <div class="body">
+      <div class="scroll"><table>${Q.map((q,k) => `<tr>
+        <td>${esc(q.q)}<br><a class="src" href="${esc(q.url)}">${esc(q.src)}</a></td><td class="n">${fmt(st.guesses[k])}<br><span class="src">vs ${fmt(q.a)}</span></td><td class="p">${fmt(score(st.guesses[k],q.a))}</td></tr>`).join("")}</table></div>
+      <div class="row" style="margin-top:18px"><button class="ghost" id="back">Back to my score</button></div>
+    </div></article>`;
+  header();
+  document.getElementById("back").addEventListener("click", results);
+  window.scrollTo(0,0);
+}
+
+st.i >= Q.length ? results() : round();
+
+// ---- PREVIEW controls: pick a style and a score, jump straight to results ----
+(function(){
+  const bar = document.createElement("div"); bar.className = "pv";
+  bar.innerHTML = `Style <button data-v="a">A · Bars</button><button data-v="b">B · Rows</button><button data-v="c">C · Curve</button><span class="sep"></span>Score <button data-s="9300">9,300</button><button data-s="8400">8,400</button><button data-s="7600">7,600</button><button data-s="6100">6,100</button>`;
+  document.body.appendChild(bar);
+  let target = 8400;
+  const show = () => {
+    const d = 1 - target/10000;
+    st = {i:Q.length, guesses:Q.map(q => +(q.a*(1+d)).toFixed(2)), revealed:false, finished:true};
+    try { localStorage.removeItem(STATS_KEY); } catch(e) {}
+    results();
+    bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v===VIEW || +b.dataset.s===target));
+  };
+  bar.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.v) VIEW = b.dataset.v; if (b.dataset.s) target = +b.dataset.s; show(); });
+  show();
+})();
+
+}
+</script>
+
+</body>
+</html>
