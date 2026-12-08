@@ -117,6 +117,18 @@ textarea{width:100%;font:14px/1.5 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const SETS = {
+  "2026-12-08": [
+    {sport:"NBA",q:"How many points per game did Kevin Durant average in his 2013-14 MVP season? (Decimals allowed)",a:32.0,unit:"points per game",src:"NBA.com",url:"https://pr.nba.com/kevin-durant-2013-14-kia-nba-mvp"},
+    {sport:"MLB",q:"How many home runs did Shohei Ohtani hit in his 2024 \"50-50\" season?",a:54,unit:"home runs",src:"MLB.com",url:"https://www.mlb.com/video/shohei-ohtani-s-54-homers-59-stolen-bags-from-2024"},
+    {sport:"NFL",q:"How many rushing yards did Adrian Peterson gain in his career?",a:14918,unit:"yards",src:"NFL.com",url:"https://www.nfl.com/players/adrian-peterson/stats/career"},
+    {sport:"Tennis",q:"How many French Open titles did Rafael Nadal win?",a:14,unit:"titles",src:"Roland-Garros",url:"https://www.rolandgarros.com/en-us/article/rafael-nadal-numbers-figures-14-roland-garros-records-clay-victories"},
+    {sport:"NBA",q:"How much was Giannis Antetokounmpo's 2020 supermax extension with the Bucks worth, in millions of dollars?",a:228,unit:"million dollars",src:"CBS Sports",url:"https://www.cbssports.com/nba/news/giannis-antetokounmpo-signing-historic-supermax-extension-with-bucks-worth-reported-228-2m-over-five-years/"},
+    {sport:"Swimming",q:"How many total Olympic medals (gold, silver and bronze) did Michael Phelps win?",a:28,unit:"medals",src:"Guinness World Records",url:"https://www.guinnessworldrecords.com/world-records/most-olympic-medals-won-men"},
+    {sport:"MLB",q:"How many home runs did Albert Pujols hit in his career?",a:703,unit:"home runs",src:"MLB.com",url:"https://www.mlb.com/news/albert-pujols-hits-career-home-run-no-703"},
+    {sport:"NHL",q:"How old was Sidney Crosby when he won his first Stanley Cup?",a:21,unit:"years old",src:"Sportskeeda",url:"https://sportskeeda.com/ice-hockey/sidney-crosby-first-stanley-cup"},
+    {sport:"NBA",q:"How many regular-season rebounds did Tim Duncan grab in his career?",a:15091,unit:"rebounds",src:"Land of Basketball",url:"https://www.landofbasketball.com/nba_players_rankings/all_time/tim_duncan.htm"},
+    {sport:"NFL",q:"How many receiving yards did Calvin Johnson have in his record-setting 2012 season?",a:1964,unit:"yards",src:"CBS Sports",url:"https://www.cbssports.com/nfl/news/calvin-johnson-lions-nfl-single-season-receiving-yards-record-whos-next"}
+  ],
   "2026-12-07": [
     {sport:"NBA",q:"How many regular-season points did Dirk Nowitzki score in his career?",a:31560,unit:"points",src:"Land of Basketball",url:"https://www.landofbasketball.com/nba_players_rankings/all_time/dirk_nowitzki.htm"},
     {sport:"MLB",q:"How many bases did Ronald Acu\u00f1a Jr. steal in the 2023 season?",a:73,unit:"stolen bases",src:"CBS Sports",url:"https://www.cbssports.com/mlb/news/braves-cap-incredible-2023-regular-season-with-two-young-stars-setting-franchise-records"},
@@ -143,8 +155,8 @@ const SETS = {
   ]
 };
 const pad = n => String(n).padStart(2,"0");
-const d = new Date();
-const today = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+// A new day starts at 4am US Eastern for everyone.
+const today = new Date(Date.now() - 4 * 3600 * 1000).toLocaleDateString("en-CA", {timeZone: "America/New_York"});
 const past = Object.keys(SETS).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= today).sort();
 const Q = SETS[today] || (past.length ? SETS[past[past.length-1]] : SETS["default"]);
 const KEY = "ballpark-" + today + "-" + Q.map(q => q.a).join(".");
