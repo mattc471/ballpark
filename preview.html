@@ -112,12 +112,11 @@ td.p{text-align:right;font-weight:800;color:var(--ember);white-space:nowrap}
 .pop .verdict{font:900 clamp(32px,8vw,40px)/1.02 "Big Shoulders Display",Impact,sans-serif;margin:18px 0 0;text-transform:uppercase;color:var(--ink)}
 .pop .row{justify-content:center}
 .pop .row button{flex:1 1 140px;padding:14px 10px;white-space:nowrap;font-size:15px}
-.dist{margin:16px 0 0;min-height:150px}
+.dist{margin:16px 0 0}
 .dist .head{text-align:center;margin-bottom:8px}
 .dist .pill{display:inline-block;background:var(--ember);color:#fff;font:900 22px/1 "Big Shoulders Display",Impact,sans-serif;padding:6px 12px 4px;border-radius:8px;letter-spacing:.02em}
 .dist .head small{display:block;font-size:13px;color:var(--mute);margin-top:6px}
 .dist svg{display:block;width:100%;height:96px;overflow:visible}
-.dist .wait{font-size:14px;color:var(--mute);text-align:center;padding:24px 8px;border:1px dashed var(--line);border-radius:10px;margin:0}
 .dist:empty{display:none}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
 .stats div{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 6px}
@@ -471,22 +470,26 @@ function curveSVG(bins, t){
     <text x="${Math.min(W-14, Math.max(14, x)).toFixed(1)}" y="${H+13}" fill="#F97316" font-size="11" font-weight="800" text-anchor="middle" font-family="Inter,sans-serif">YOU</text>
   </svg>`;
 }
-function renderDist(el, data, t){
+const okDist = d => d && Array.isArray(d.bins) && d.bins.length === 100 && d.total >= MIN_PLAYERS;
+function renderDist(el, data, t, yesterday){
   if (!el) return;
-  if (!data || !Array.isArray(data.bins) || data.bins.length !== 100) { el.innerHTML = ""; return; }
+  if (!okDist(data)) { el.innerHTML = ""; return; }
   const total = data.total;
-  if (total < MIN_PLAYERS) { el.innerHTML = `<p class="wait">Not enough players yet to compare. Check back later today.</p>`; return; }
   const b = Math.min(99, Math.floor(t/100));
   let below = 0; for (let k = 0; k < b; k++) below += data.bins[k];
   below += data.bins[b] / 2;
   const pct = Math.max(1, Math.min(99, Math.round(100 * below / total)));
-  el.innerHTML = `<div class="head"><span class="pill">${pct >= 50 ? "TOP " + (100 - pct) + "%" : "BEAT " + pct + "%"}</span><small>Better than ${pct}% of ${fmt(total)} players today</small></div>${curveSVG(data.bins, t)}`;
+  el.innerHTML = `<div class="head"><span class="pill">${pct >= 50 ? "TOP " + (100 - pct) + "%" : "BEAT " + pct + "%"}</span><small>Better than ${pct}% of ${fmt(total)} players ${yesterday ? "yesterday" : "today"}</small></div>${curveSVG(data.bins, t)}`;
 }
-function loadDist(t){
-  const el = document.getElementById("dist");
-  if (!el) return;
-  fetch(SCORES_API + "/dist?day=" + encodeURIComponent(today)).then(r => r.ok ? r.json() : null)
-    .then(d => renderDist(document.getElementById("dist"), d, t)).catch(() => { el.innerHTML = ""; });
+// Until today has enough players, compare against yesterday's full day instead.
+const dayBefore = d => new Date(Date.parse(d + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
+const getDist = day => fetch(SCORES_API + "/dist?day=" + encodeURIComponent(day)).then(r => r.ok ? r.json() : null).catch(() => null);
+async function loadDist(t){
+  if (!document.getElementById("dist")) return;
+  const d = await getDist(today);
+  if (okDist(d)) return renderDist(document.getElementById("dist"), d, t, false);
+  const y = await getDist(dayBefore(today));
+  renderDist(document.getElementById("dist"), okDist(y) ? y : null, t, true);
 }
 
 function results(){
@@ -569,7 +572,7 @@ st.i >= Q.length ? results() : round();
     return b; })();
   let mode = "sample", target = 8400;
   const bar = document.createElement("div"); bar.className = "pv";
-  bar.innerHTML = `Data <button data-m="sample">Sample day</button><button data-m="few">Few players</button><button data-m="live">Live counter</button><span class="sep"></span>Score <button data-s="9300">9,300</button><button data-s="8400">8,400</button><button data-s="7600">7,600</button><button data-s="6100">6,100</button>`;
+  bar.innerHTML = `Data <button data-m="sample">Sample day</button><button data-m="early">Early morning</button><button data-m="none">No data</button><button data-m="live">Live counter</button><span class="sep"></span>Score <button data-s="9300">9,300</button><button data-s="8400">8,400</button><button data-s="7600">7,600</button><button data-s="6100">6,100</button>`;
   document.body.appendChild(bar);
   const show = () => {
     const d = 1 - target/10000;
@@ -578,7 +581,8 @@ st.i >= Q.length ? results() : round();
     results();
     const el = document.getElementById("dist"), t = total();
     if (mode === "sample") renderDist(el, {total: SAMPLE.reduce((a,b)=>a+b,0), bins: SAMPLE}, t);
-    if (mode === "few") renderDist(el, {total: 7, bins: SAMPLE.map(()=>0)}, t);
+    if (mode === "early") renderDist(el, {total: SAMPLE.reduce((a,b)=>a+b,0), bins: SAMPLE}, t, true);
+    if (mode === "none") renderDist(el, null, t);
     bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m===mode || +b.dataset.s===target));
   };
   if (true) { const _ld = loadDist; loadDist = t => { if (mode === "live") _ld(t); }; }
