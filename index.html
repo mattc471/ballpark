@@ -317,9 +317,23 @@ function bang(r, animate){
   }
 }
 
+// Per-question lines. One is picked per guess and stays the same on reload.
+const LINES = [
+  {min:980, lines:["Nailed it."]}, // shown under the BANG! stamp (hidden)
+  {min:900, lines:["Great guess.","Okay, ball knower.","Somebody's been reading box scores.","Close enough to brag about.","You can smell the answer."]},
+  {min:700, lines:["Solid.","Respectable. Barely.","In the neighborhood.","Close-ish. We'll allow it.","Not bad for a guess."]},
+  {min:500, lines:["Ehh.","Points were scored. Technically.","Ballpark? More like parking lot.","Directionally correct.","Your uncle would've gotten closer."]},
+  {min:0, lines:["You really hate to see that."]}
+];
+function pickLine(p, g){
+  const set = LINES.find(b => p >= b.min).lines;
+  let h = 0; for (const c of today + st.i + ":" + g) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return set[h % set.length];
+}
+
 function reveal(q,g,anim){
   const p = score(g,q.a), off = Math.abs(g-q.a)/q.a*100;
-  const word = p >= 980 ? "Nailed it." : p >= 900 ? "Great guess." : p >= 700 ? "Solid." : p > 0 ? "Off the mark." : "Way off.";
+  const word = pickLine(p, g);
   return `<div class="reveal${anim ? " anim" : ""}">
     <div class="pts"><b>${fmt(p)}</b><span>points. ${word}</span></div>
     ${meter(g,q.a,anim)}
