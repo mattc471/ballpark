@@ -65,7 +65,7 @@ if (!upcoming.includes(etToday)) fail(`no set for today (${etToday}); players wo
           const q = await page.textContent("h2.q", {timeout: 3000});
           if (q.trim() !== SETS[day][i].q.trim()) throw new Error(`round ${i + 1} shows the wrong question`);
           await page.fill("#guess", String(SETS[day][i].a));
-          await page.click("form button");
+          await page.click("#lock, form button");
           await page.click(".reveal", {timeout: 3000}).catch(() => {}); // skip the animation
           await page.click("button#next", {timeout: 3000});
         }
