@@ -78,6 +78,35 @@ if (!upcoming.includes(etToday)) fail(`no set for today (${etToday}); players wo
       if (errs.length) fail(`play-through ${day}: page error: ${errs[0]}`);
       await page.close();
     }
+    // Past days: play the most recent earlier day via ?day=, then open the Past days list.
+    const html2 = fs.readFileSync(file, "utf8");
+    const pastDays = Object.keys(SETS).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k < etToday).sort();
+    if (html2.includes("function pastDays") && pastDays.length) {
+      const day = pastDays[pastDays.length - 1];
+      const page = await browser.newPage({viewport: {width: 390, height: 844}});
+      const errs = [];
+      page.on("pageerror", e => errs.push(e.message));
+      await page.route(/goatcounter|gc\.zgo\.at|fonts\.(googleapis|gstatic)|workers\.dev/, r => r.abort());
+      await page.goto("file://" + file + "?day=" + day);
+      try {
+        await page.waitForSelector(".pastbar", {timeout: 3000});
+        for (let i = 0; i < 10; i++) {
+          const q = await page.textContent("h2.q", {timeout: 3000});
+          if (q.trim() !== SETS[day][i].q.trim()) throw new Error(`round ${i + 1} shows the wrong question`);
+          await page.fill("#guess", String(SETS[day][i].a));
+          await page.click("#lock, form button");
+          await page.click(".reveal", {timeout: 3000}).catch(() => {});
+          await page.click("button#next", {timeout: 3000});
+        }
+        await page.waitForSelector("#pastbtn", {timeout: 4000});
+        await page.click("#pastbtn");
+        const rows = await page.locator("a.prow").count();
+        const expect = Object.keys(SETS).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= etToday).length;
+        if (rows !== expect) throw new Error(`Past days lists ${rows} days, expected ${expect}`);
+      } catch (e) { fail(`past day ${day}: ${e.message}`); }
+      if (errs.length) fail(`past day ${day}: page error: ${errs[0]}`);
+      await page.close();
+    }
     await browser.close();
   }
   if (fails.length) { fails.forEach(f => console.log("FAIL: " + f)); console.log(`CHECK FAILED (${fails.length})`); process.exit(1); }
