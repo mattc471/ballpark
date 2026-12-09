@@ -201,16 +201,16 @@ const SETS = {
     {sport:"College football",q:"How many national championships did Nick Saban win as a head coach?",a:7,unit:"national titles",src:"CBS Sports",url:"https://www.cbssports.com/college-football/news/nick-saban-retires-seven-time-national-championship-winning-coach-72-exits-alabama-after-17-seasons/"}
   ],
   "2026-12-10": [
-    {sport:"NBA",q:"How many triple-doubles did Russell Westbrook record in his record-setting 2016-17 season?",a:42,unit:"triple-doubles",src:"NBA.com",url:"https://www.nba.com/news/oklahoma-city-russell-westbrook-sets-nba-single-season-triple-double-record"},
-    {sport:"NFL",q:"How many touchdown passes did Patrick Mahomes throw in his 2018 MVP season?",a:50,unit:"touchdown passes",src:"NFL.com",url:"https://www.nfl.com/news/patrick-mahomes-tosses-50th-touchdown-pass-of-2018-0ap3000001005879"},
-    {sport:"NHL",q:"How many goals did Wayne Gretzky score in the 1981-82 regular season?",a:92,unit:"goals",src:"NHL.com",url:"https://www.nhl.com/news/this-date-in-nhl-history-march-28-279850440"},
-    {sport:"MLB",q:"How many home runs did Ken Griffey Jr. hit in his career?",a:630,unit:"home runs",src:"Baseball Hall of Fame",url:"https://baseballhall.org/hall-of-famers/griffey-jr-ken"},
-    {sport:"NBA",q:"What was Michael Jordan's career regular-season scoring average? (Decimals allowed)",a:30.1,unit:"points per game",src:"Guinness World Records",url:"https://www.guinnessworldrecords.com/world-records/64639-highest-point-scoring-average-in-an-nba-career"},
-    {sport:"Boxing",q:"How many professional fights did Muhammad Ali win?",a:56,unit:"wins",src:"Fox News",url:"https://www.foxnews.com/sports/muhammad-alis-boxing-record-56-wins-5-losses-37-knockouts"},
-    {sport:"NFL",q:"How many rushing yards did Barry Sanders gain in his 1997 season?",a:2053,unit:"yards",src:"Detroit Lions",url:"https://www.detroitlions.com/news/o-hara-looking-back-at-sanders-2-053-yard-season-19287131"},
-    {sport:"MLB",q:"How old was Bryce Harper when he was named 2015 NL MVP?",a:23,unit:"years old",src:"CBS Sports",url:"https://www.cbssports.com/mlb/news/nationals-bryce-harper-unanimous-choice-as-2015-nl-mvp"},
-    {sport:"NBA",q:"How many regular-season points did Karl Malone score in his career?",a:36928,unit:"points",src:"NBA.com",url:"https://www.nba.com/history/legends/profiles/karl-malone"},
-    {sport:"Tennis",q:"How many Wimbledon singles titles did Roger Federer win?",a:8,unit:"titles",src:"Fox Sports",url:"https://amp.foxsports.com/stories/tennis/a-look-back-at-roger-federers-record-8-wimbledon-titles"}
+    {sport:"NBA",q:"What was LeBron James's lowest point total in an NBA Finals game?",a:8,unit:"points",src:"StatMuse",url:"https://statmuse.com/nba/ask/lebron-2011-finals-stats-game-4"},
+    {sport:"Track",q:"What was Usain Bolt's top speed during his 9.58 world-record 100m, in mph? (Decimals allowed)",a:27.8,unit:"mph",src:"Sky Sports",url:"https://www.skysports.com/athletics/news/12040/10971341/usain-bolt-what-makes-him-the-fastest-man-in-the-world-sky-sports-investigates"},
+    {sport:"NHL",q:"How much does the Stanley Cup weigh, in pounds? (Decimals allowed)",a:34.5,unit:"pounds",src:"Hockey Hall of Fame",url:"https://hhof.com/thecollection/stanleycup_factsfirstsfauxpaus.html"},
+    {sport:"College football",q:"How many points did Auburn score in the Kick Six game?",a:34,unit:"points",src:"Times Free Press",url:"https://www.timesfreepress.com/news/2020/jun/25/auburn-34-alabam28-2013-navigating-thousands/"},
+    {sport:"MLB",q:"How many career wins did Roy Halladay have?",a:203,unit:"wins",src:"Baseball-Reference",url:"https://www.baseball-reference.com/players/h/hallaro01.shtml"},
+    {sport:"NBA",q:"How many points did Michael Jordan score in the Flu Game?",a:38,unit:"points",src:"theScore",url:"https://www.thescore.com/news/778745"},
+    {sport:"NFL",q:"What's the NFL record for the longest field goal, in yards?",a:68,unit:"yards",src:"NFL.com",url:"https://www.nfl.com/news/jaguars-cam-little-doesn-t-believe-his-68-yard-record-will-be-broken"},
+    {sport:"NBA",q:"What was Steve Nash's career free-throw percentage? (Decimals allowed)",a:90.4,unit:"percent",src:"Basketball-Reference",url:"https://www.basketball-reference.com/players/n/nashst01.html"},
+    {sport:"MLB",q:"What was MLB's league-wide batting average in 2025?",a:0.245,dot:true,unit:"batting average",src:"Baseball-Reference",url:"https://www.baseball-reference.com/leagues/majors/bat.shtml"},
+    {sport:"NFL",q:"How many regular-season interceptions did Ed Reed have in his career?",a:64,unit:"interceptions",src:"Pro-Football-Reference",url:"https://www.pro-football-reference.com/players/R/ReedEd00.htm"}
   ],
   "2026-12-09": [
     {sport:"NBA",q:"How many points per game did James Harden average in the 2018-19 season, when he won the scoring title? (Decimals allowed)",a:36.1,unit:"points per game",src:"NBA.com",url:"https://www.nba.com/news/2018-19-nba-scoring-champion-james-harden"},
@@ -272,7 +272,7 @@ const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", {we
 const past = Object.keys(SETS).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= today).sort();
 const Q = SETS[today] || (past.length ? SETS[past[past.length-1]] : SETS["default"]);
 const KEY = "ballpark-" + today + "-" + Q.map(q => q.a).join(".");
-const fmt = n => Number(n).toLocaleString("en-US", {maximumFractionDigits: 1});
+const fmt = n => (n > 0 && n < 1) ? Number(n).toFixed(3).replace(/^0/, "") : Number(n).toLocaleString("en-US", {maximumFractionDigits: 1});
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const track = name => { try { const n = (isPast ? "past-" : "") + name; window.goatcounter?.count?.({path: n, title: n, event: true}); } catch(e) {} };
 const score = (g,a) => Math.round(Math.max(0, 1 - Math.abs(g-a)/a) * 1000);
@@ -320,7 +320,7 @@ function playReveal(g,a){
     const p = Math.min(v/max*100, 100);
     run.style.width = p + "%";
     you.style.left = clampPct(p) + "%";
-    yv.textContent = fmt(dec ? Math.round(v*10)/10 : Math.round(v));
+    yv.textContent = fmt(a < 1 ? Math.round(v*1000)/1000 : dec ? Math.round(v*10)/10 : Math.round(v));
     if (v >= a) ans.classList.add("on");
   };
   const end = () => {
@@ -359,7 +359,9 @@ function round(fresh){
   if (!done) {
     const inp = document.getElementById("guess");
     inp.focus();
+    if (q.dot) inp.value = ".";
     inp.addEventListener("input", () => {
+      if (q.dot) { inp.value = "." + inp.value.replace(/^0*\.?/, "").replace(/\D/g, "").slice(0, 3); return; }
       const raw = inp.value.replace(/[^\d.]/g, "");
       const [whole, ...rest] = raw.split(".");
       const dec = rest.length ? "." + rest.join("").slice(0, 2) : "";
