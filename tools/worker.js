@@ -3,7 +3,9 @@
 //   POST /score  {"day":"YYYY-MM-DD","score":8400}  -> counts one finished game
 //   GET  /dist?day=YYYY-MM-DD                        -> {"day","total","bins":[100 counts]}
 //   POST /e      {"day":"YYYY-MM-DD","name":"game-started"} -> counts one game event
-//   GET  /stats?day=YYYY-MM-DD                       -> {"day","events":{name:count}}
+//   GET  /stats?day=YYYY-MM-DD                       -> {"day","events":{name:count}, games, average}
+//   POST /game   {gid,day,past,total,verdict,guesses[10],scores[10]} -> saves one finished game (once per gid)
+//   GET  /qstats?day=YYYY-MM-DD                      -> per-question average points and median guess
 // The table is created automatically on first use.
 const ORIGINS = ["https://ballpark.fusedviews.com", "http://ballpark.fusedviews.com"];
 const BINS = 100; // 0-99, 100-199, ... 9900-10000
@@ -34,7 +36,9 @@ async function setup(env) {
   if (ready) return;
   await env.DB.batch([
     env.DB.prepare("CREATE TABLE IF NOT EXISTS bins (day TEXT NOT NULL, bin INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, bin))"),
-    env.DB.prepare("CREATE TABLE IF NOT EXISTS events (day TEXT NOT NULL, name TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, name))")
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS events (day TEXT NOT NULL, name TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, name))"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS games (gid TEXT PRIMARY KEY, day TEXT NOT NULL, past INTEGER NOT NULL, total INTEGER NOT NULL, verdict TEXT, guesses TEXT NOT NULL, scores TEXT NOT NULL, created TEXT NOT NULL)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS games_day ON games (day)")
   ]);
   ready = true;
 }
@@ -50,10 +54,43 @@ export default {
       const day = String(body.day || ""), score = Number(body.score);
       if (![etDay(0), etDay(-1)].includes(day)) return json(req, {error: "bad day"}, 400);
       if (!Number.isInteger(score) || score < 0 || score > 10000) return json(req, {error: "bad score"}, 400);
+      return json(req, {ok: true, note: "superseded by /game"});
+    }
+
+    if (req.method === "POST" && url.pathname === "/game") {
+      let b;
+      try { b = await req.json(); } catch (e) { return json(req, {error: "bad json"}, 400); }
+      const gid = String(b.gid || ""), day = String(b.day || ""), past = b.past ? 1 : 0, total = Number(b.total);
+      const verdict = String(b.verdict || "").slice(0, 60);
+      const nums = (a, lo, hi) => Array.isArray(a) && a.length >= 1 && a.length <= 10 && a.every(x => typeof x === "number" && isFinite(x) && x >= lo && x <= hi);
+      if (!/^[A-Za-z0-9-]{8,40}$/.test(gid)) return json(req, {error: "bad gid"}, 400);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < "2026-12-07" || day > etDay(0)) return json(req, {error: "bad day"}, 400);
+      if (!Number.isInteger(total) || total < 0 || total > 10000) return json(req, {error: "bad total"}, 400);
+      if (!nums(b.guesses, 0, 1e9) || !nums(b.scores, 0, 1000)) return json(req, {error: "bad answers"}, 400);
       await setup(env);
-      const bin = Math.min(BINS - 1, Math.floor(score / 100));
-      await env.DB.prepare("INSERT INTO bins (day, bin, n) VALUES (?1, ?2, 1) ON CONFLICT (day, bin) DO UPDATE SET n = n + 1").bind(day, bin).run();
-      return json(req, {ok: true});
+      const ins = await env.DB.prepare("INSERT OR IGNORE INTO games (gid, day, past, total, verdict, guesses, scores, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)")
+        .bind(gid, day, past, total, verdict, JSON.stringify(b.guesses), JSON.stringify(b.scores), new Date().toISOString()).run();
+      const isNew = ins.meta && ins.meta.changes === 1;
+      // Same-day games feed that day's curve; late (past-day) games never change it.
+      if (isNew && !past) {
+        const bin = Math.min(BINS - 1, Math.floor(total / 100));
+        await env.DB.prepare("INSERT INTO bins (day, bin, n) VALUES (?1, ?2, 1) ON CONFLICT (day, bin) DO UPDATE SET n = n + 1").bind(day, bin).run();
+      }
+      return json(req, {ok: true, saved: isNew});
+    }
+
+    if (req.method === "GET" && url.pathname === "/qstats") {
+      const day = url.searchParams.get("day") || etDay(0);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return json(req, {error: "bad day"}, 400);
+      await setup(env);
+      const {results} = await env.DB.prepare("SELECT guesses, scores FROM games WHERE day = ?1 AND past = 0").bind(day).all();
+      const per = [];
+      for (const row of results) {
+        const g = JSON.parse(row.guesses), sc = JSON.parse(row.scores);
+        sc.forEach((v, i) => { (per[i] = per[i] || {pts: [], guesses: []}); per[i].pts.push(v); per[i].guesses.push(g[i]); });
+      }
+      const med = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
+      return json(req, {day, games: results.length, questions: per.map((q, i) => ({q: i + 1, avgPoints: Math.round(q.pts.reduce((a, b) => a + b, 0) / q.pts.length), medianGuess: med(q.guesses), nailed: q.pts.filter(v => v >= 980).length}))});
     }
 
     if (req.method === "POST" && url.pathname === "/e") {
@@ -73,9 +110,10 @@ export default {
       await setup(env);
       const {results} = await env.DB.prepare("SELECT name, n FROM events WHERE day = ?1").bind(day).all();
       const fin = await env.DB.prepare("SELECT SUM(n) AS t FROM bins WHERE day = ?1").bind(day).first();
+      const gm = await env.DB.prepare("SELECT COUNT(*) AS c, AVG(total) AS a, SUM(past) AS p FROM games WHERE day = ?1").bind(day).first();
       const events = {};
       for (const row of results) events[row.name] = row.n;
-      return json(req, {day, events, scoresRecorded: (fin && fin.t) || 0});
+      return json(req, {day, events, scoresRecorded: (fin && fin.t) || 0, games: (gm && gm.c) || 0, pastDayGames: (gm && gm.p) || 0, average: gm && gm.a ? Math.round(gm.a) : null});
     }
 
     if (req.method === "GET" && url.pathname === "/dist") {

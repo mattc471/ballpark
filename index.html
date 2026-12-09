@@ -498,8 +498,15 @@ function confetti(){
 // ---- How you compare: today's scores from the Cloudflare counter ----
 const SCORES_API = "https://ballpark-scores.mattc471.workers.dev";
 const MIN_PLAYERS = 20;
-function postScore(t){ if (isPast) return;
-  try { fetch(SCORES_API + "/score", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({day: today, score: t}), keepalive:true}).catch(() => {}); } catch(e) {}
+function postScore(t){
+  if (st.sent || !st.finished || st.guesses.length < Q.length) return;
+  if (!st.gid) { st.gid = (Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12)); save(); }
+  const rec = {gid: st.gid, day: today, past: isPast, total: t, verdict: st.verdict || "",
+    guesses: st.guesses.map(Number), scores: st.guesses.map((g, k) => score(g, Q[k].a))};
+  try {
+    fetch(SCORES_API + "/game", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(rec), keepalive:true})
+      .then(r => r.ok ? r.json() : null).then(d => { if (d && d.ok) { st.sent = true; save(); } }).catch(() => {});
+  } catch(e) {}
 }
 function curveSVG(bins, t){
   // 100 bins of 100 points -> 25 bins of 400 points, lightly smoothed, for a readable shape.
@@ -585,6 +592,7 @@ function results(){
     </div>`;
   header();
   if (celebrate) confetti();
+  postScore(t);
   loadDist(t);
   clearInterval(nextTimer);
   nextTimer = setInterval(() => { const el = document.getElementById("next"); if (el) el.textContent = untilNext(); else clearInterval(nextTimer); }, 30000);
