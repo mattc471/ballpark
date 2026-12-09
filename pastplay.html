@@ -125,6 +125,11 @@ td.p{text-align:right;font-weight:800;color:var(--ember);white-space:nowrap}
 .pop .next{margin:14px 0 0;font-size:14px;color:var(--mute)}
 .pop .next b{color:var(--ink)}
 .pop #msg{width:100%}.pop #msg:empty{display:none}
+.pop .copyb{width:100%;margin-top:20px;min-height:52px;font-size:17px}
+.pop #msg{display:block;margin-top:6px}
+.pop .links{display:flex;gap:10px;margin-top:10px}.pop .links button{flex:1 1 0;padding:12px 8px;font-size:14px;white-space:nowrap}
+.pop .mini{margin:16px 0 0;font-size:13px;line-height:1.7;color:var(--mute)}.pop .mini b{color:var(--ink);font-weight:800}
+.pop .dist svg{height:72px}
 .vsq{display:flex;justify-content:center;gap:6px;margin:14px 0 0}.vsq i{width:24px;height:24px;border-radius:6px}
 .pop .row button.pastb{flex-basis:100%;border-color:var(--ember);color:var(--ember)}
 .pastbar{margin:0 0 12px;font-size:14px;color:var(--mute)}.pastbar b{color:var(--ink)}.pastbar a{color:var(--ember)}
@@ -568,20 +573,16 @@ function results(){
         <h2 class="verdict">${esc(verdict)}</h2>
         <div class="vsq" role="img" aria-label="Your 10 answers by closeness">${st.guesses.map((g,k) => { const p = score(g,Q[k].a); return `<i style="background:${p>=900?"#22C55E":p>=800?"#EAB308":p>=650?"#F97316":"#EF4444"}"></i>`; }).join("")}</div>
         <div class="dist" id="dist"></div>
-        <div class="share" id="share" aria-label="Shareable result">
+        <div class="share" id="share" aria-label="Shareable result" hidden>
           <div class="s1">Ballpark ${esc(today)}${esc(playedNote)}</div>
           <div class="s2">${fmt(t)} / 10,000</div>
           <div class="s2">${esc(verdict)}</div>
           <div class="s3">${blocks}</div>
           ${SITE_URL ? `<a class="s4" href="${esc(SITE_URL)}">${esc(SITE_URL.replace(/^https?:\/\//, ""))}</a>` : ""}
         </div>
-        <div class="row"><button id="copy">Copy result</button><button class="ghost" id="audit">See every answer</button><button class="ghost pastb" id="pastbtn">Past days →</button><span class="src" id="msg" aria-live="polite"></span></div>
-        <div class="stats">
-          <div><b>${fmt(played)}</b><small>Played</small></div>
-          <div><b>${fmt(avg)}</b><small>Average</small></div>
-          <div><b>${fmt(best)}</b><small>Best</small></div>
-        </div>
-        <p class="next">New questions in <b id="next">${untilNext()}</b></p>
+        <button id="copy" class="copyb">Copy result to share</button><span class="src" id="msg" aria-live="polite"></span>
+        <div class="links"><button class="ghost" id="audit">See every answer</button><button class="ghost" id="pastbtn">Past days →</button></div>
+        <p class="mini">Played <b>${fmt(played)}</b> · Avg <b>${fmt(avg)}</b> · Best <b>${fmt(best)}</b><br>New questions in <b id="next">${untilNext()}</b></p>
       </div>
     </div>`;
   header();
@@ -593,7 +594,7 @@ function results(){
     const m = document.getElementById("msg");
     track("shared");
     try { await navigator.clipboard.writeText(share); m.textContent = "Copied."; }
-    catch(e) { const r = document.createRange(); r.selectNodeContents(document.getElementById("share")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); m.textContent = "Select the text above and copy it."; }
+    catch(e) { const r = document.createRange(); document.getElementById("share").hidden = false; r.selectNodeContents(document.getElementById("share")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); m.textContent = "Select the text above and copy it."; }
   });
   document.getElementById("audit").addEventListener("click", () => { track("audit-opened"); audit(); });
   document.getElementById("pastbtn").addEventListener("click", () => { track("past-days-opened"); pastDays(); });
