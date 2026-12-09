@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://ballpark.fusedviews.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ballpark","alternateName":"Ballpark sports trivia","url":"https://ballpark.fusedviews.com/","description":"A free daily sports trivia game: guess 10 sports numbers and score points for getting close.","applicationCategory":"GameApplication","genre":"Sports trivia","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <meta property="og:title" content="Ballpark: do you know ball?">
-<meta property="og:description" content="10 sports numbers nobody knows. Get close. New questions every day.">
+<meta property="og:description" content="10 sports questions, land your guess in the ballpark. New questions every day.">
 <meta property="og:url" content="https://ballpark.fusedviews.com">
 <meta name="theme-color" content="#09090B">
 <meta property="og:type" content="website">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Ballpark: Do you know ball? Guess the sports number. 10 questions a day.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ballpark: Do you know ball?">
-<meta name="twitter:description" content="10 sports numbers nobody knows. Get close. New questions every day.">
+<meta name="twitter:description" content="10 sports questions, land your guess in the ballpark. New questions every day.">
 <meta name="twitter:image" content="https://ballpark.fusedviews.com/og.png">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -54,7 +54,7 @@ main{padding-block:28px 48px}
 .top .sport{color:var(--ember);font-weight:800}
 .body{padding:24px 20px 26px}
 .q{font:700 clamp(28px,4.6vw,38px)/1.1 "Big Shoulders Display",Impact,sans-serif;margin:0 0 20px;letter-spacing:-.005em}
-form{display:flex;gap:10px;flex-wrap:wrap}
+.guessrow{display:flex;gap:10px;flex-wrap:wrap}
 input{flex:1 1 200px;font:600 22px Inter,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
 input::placeholder{color:var(--mute)}
 input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 35%,transparent)}
@@ -111,6 +111,12 @@ td.p{text-align:right;font-weight:800;color:var(--ember);white-space:nowrap}
 .pop .verdict{font:900 clamp(32px,8vw,40px)/1.02 "Big Shoulders Display",Impact,sans-serif;margin:18px 0 0;text-transform:uppercase;color:var(--ink)}
 .pop .row{justify-content:center}
 .pop .row button{flex:1 1 140px;padding:14px 10px;white-space:nowrap;font-size:15px}
+.dist{margin:16px 0 0}
+.dist .head{text-align:center;margin-bottom:8px}
+.dist .pill{display:inline-block;background:var(--ember);color:#fff;font:900 22px/1 "Big Shoulders Display",Impact,sans-serif;padding:6px 12px 4px;border-radius:8px;letter-spacing:.02em}
+.dist .head small{display:block;font-size:13px;color:var(--mute);margin-top:6px}
+.dist svg{display:block;width:100%;height:96px;overflow:visible}
+.dist:empty{display:none}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
 .stats div{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 6px}
 .stats b{display:block;font:900 26px/1 "Big Shoulders Display",Impact,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -118,9 +124,47 @@ td.p{text-align:right;font-weight:800;color:var(--ember);white-space:nowrap}
 .pop .next{margin:14px 0 0;font-size:14px;color:var(--mute)}
 .pop .next b{color:var(--ink)}
 .pop #msg{width:100%}.pop #msg:empty{display:none}
+.pop .copyb{width:100%;margin-top:20px;min-height:52px;font-size:17px}
+.pop #msg{display:block;margin-top:6px}
+.pop .links{display:flex;gap:10px;margin-top:10px}.pop .links button{flex:1 1 0;padding:12px 8px;font-size:14px;white-space:nowrap}
+.pop .mini{margin:16px 0 0;font-size:13px;line-height:1.7;color:var(--mute)}.pop .mini b{color:var(--ink);font-weight:800}
+.pop .dist svg{height:72px}
+.vsq{display:flex;justify-content:center;gap:6px;margin:14px 0 0}.vsq i{width:24px;height:24px;border-radius:6px}
+.pop .row button.pastb{flex-basis:100%;border-color:var(--ember);color:var(--ember)}
+.pastbar{margin:0 0 12px;font-size:14px;color:var(--mute)}.pastbar b{color:var(--ink)}.pastbar a{color:var(--ember)}
+.past h1{font:900 44px/1 "Big Shoulders Display",Impact,sans-serif;margin:8px 0 2px}
+.past .lede{margin:0 0 18px;color:var(--mute);font-size:15px}
+.past .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.past .pill{font:800 12px Inter,sans-serif;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:var(--raise);color:var(--mute);border:1px solid var(--line)}
+.plist{display:grid;gap:10px}
+@media(min-width:720px){.plist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.prow{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;min-height:84px}
+a.prow:hover{border-color:var(--ember)}a.prow:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+a.prow.now{border-color:var(--pri)}
+.prow .d{flex:none;width:58px;text-align:center}
+.prow .d b{display:block;font:900 30px/1 "Big Shoulders Display",Impact,sans-serif}
+.prow .d span{font-size:12px;font-weight:800;color:var(--mute);letter-spacing:.06em}
+.prow .m{flex:1;display:flex;flex-direction:column;gap:6px}
+.prow .m strong{font-size:15px}.prow .m em{font-style:normal;color:var(--mute);font-size:14px}
+.prow .sq{display:flex;gap:3px}.prow .sq i{width:12px;height:12px;border-radius:3px}
+.prow .s{flex:none;text-align:right}
+.prow .s b{display:block;font:900 30px/1 "Big Shoulders Display",Impact,sans-serif;color:var(--ember)}
+.prow .s span{font-size:12px;color:var(--mute)}
+.prow .go{flex:none;background:var(--pri);color:#fff;border-radius:10px;padding:10px 16px;font-weight:800;font-size:15px}
 @media(prefers-reduced-motion:reduce){.fill,.mark,.gap,.anim .pts,.anim .facts,.anim .row{transition:none}}
 .about{padding-block:8px 40px}.about h2{font:900 22px/1.1 "Big Shoulders Display",Impact,sans-serif;color:var(--mute);margin:0 0 6px}.about p{font-size:14px;line-height:1.55;color:var(--mute);max-width:68ch;margin:0}
-@media(max-width:600px){table{font-size:13px}td{padding:7px 4px}.score{text-align:left}}
+@media(max-width:600px){table{font-size:13px}td{padding:7px 4px}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:14px}
+  .reveal,.card{scroll-margin-top:120px}
+  .hwrap{flex-wrap:nowrap;align-items:center}
+  h1{font-size:42px}.sub{display:none}
+  .dots{margin-top:8px;gap:5px}.dot{width:18px;height:7px}
+  .score{text-align:right}.score b{font-size:40px}.score span{font-size:12px}
+  main{padding-block:14px 40px}
+  .top{padding:10px 16px}.body{padding:16px 16px 20px}
+  .q{font-size:27px;margin-bottom:14px}
+  .guessrow input{flex:1 1 0;font-size:20px;padding:11px 12px}.guessrow button{flex:none;padding:12px 16px}
+}
 </style>
 </head>
 <body>
@@ -128,7 +172,7 @@ td.p{text-align:right;font-weight:800;color:var(--ember);white-space:nowrap}
   <div class="hwrap">
     <div>
       <h1>Ballpark</h1>
-      <p class="sub">10 sports numbers nobody knows. Get close.</p>
+      <p class="sub">10 sports questions, land your guess in the ballpark.</p>
       <div class="dots" id="dots"></div>
     </div>
     <div class="score"><b id="total">0</b><span>of 10,000 points</span></div>
@@ -219,13 +263,18 @@ const SETS = {
 };
 const pad = n => String(n).padStart(2,"0");
 // A new day starts at 4am US Eastern for everyone.
-const today = new Date(Date.now() - 4 * 3600 * 1000).toLocaleDateString("en-CA", {timeZone: "America/New_York"});
+const realToday = new Date(Date.now() - 4 * 3600 * 1000).toLocaleDateString("en-CA", {timeZone: "America/New_York"});
+// A past day can be played from the Past days list: ?day=YYYY-MM-DD (never a future day).
+const askedDay = new URLSearchParams(location.search).get("day");
+const isPast = !!(askedDay && /^\d{4}-\d{2}-\d{2}$/.test(askedDay) && askedDay < realToday && SETS[askedDay]);
+const today = isPast ? askedDay : realToday;
+const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"});
 const past = Object.keys(SETS).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= today).sort();
 const Q = SETS[today] || (past.length ? SETS[past[past.length-1]] : SETS["default"]);
 const KEY = "ballpark-" + today + "-" + Q.map(q => q.a).join(".");
 const fmt = n => Number(n).toLocaleString("en-US", {maximumFractionDigits: 1});
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const track = name => { try { window.goatcounter?.count?.({path: name, title: name, event: true}); } catch(e) {} };
+const track = name => { try { const n = (isPast ? "past-" : "") + name; window.goatcounter?.count?.({path: n, title: n, event: true}); } catch(e) {} };
 const score = (g,a) => Math.round(Math.max(0, 1 - Math.abs(g-a)/a) * 1000);
 
 let st = {i:0, guesses:[], revealed:false};
@@ -293,14 +342,14 @@ function playReveal(g,a){
 
 function round(fresh){
   const q = Q[st.i], g = st.guesses[st.i], done = st.revealed;
-  app.innerHTML = `<article class="card">
+  app.innerHTML = `${isPast ? `<p class="pastbar">Playing a past day: <b>${esc(dayLabel(today))}</b> · <a href="${esc(location.pathname)}">Back to today</a></p>` : ""}<article class="card">
     <div class="top"><span class="sport">${esc(q.sport)}</span><span>Round ${st.i+1} of ${Q.length}</span></div>
     <div class="body">
       <h2 class="q">${esc(q.q)}</h2>
-      ${done ? "" : `<form id="f">
-        <input id="guess" inputmode="decimal" autocomplete="off" placeholder="Your guess" aria-label="Your guess">
-        <button>Lock it in</button>
-      </form>
+      ${done ? "" : `<div class="guessrow" id="f">
+        <input id="guess" name="bp-guess" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore placeholder="Your guess" aria-label="Your guess">
+        <button type="button" id="lock">Lock it in</button>
+      </div>
       <p class="hint">Exactly right scores 1,000. You lose points by how far off you are; more than double the answer scores 0.</p>`}
       ${done ? reveal(q,g,fresh) : ""}
     </div></article>
@@ -316,15 +365,26 @@ function round(fresh){
       const dec = rest.length ? "." + rest.join("").slice(0, 2) : "";
       inp.value = whole ? Number(whole).toLocaleString("en-US") + dec : (dec ? "0" + dec : "");
     });
-    document.getElementById("f").addEventListener("submit", e => {
-      e.preventDefault();
+    // Keep the question and the box in view above the phone keyboard.
+    const keepInView = () => {
+      if (document.activeElement !== inp || innerWidth > 700) return;
+      const card = inp.closest(".card");
+      const hd = document.querySelector("header").getBoundingClientRect().height;
+      const top = card.getBoundingClientRect().top + window.scrollY - hd - 8;
+      if (Math.abs(window.scrollY - top) > 4) window.scrollTo({top, behavior: "auto"});
+    };
+    inp.addEventListener("focus", () => { setTimeout(keepInView, 60); setTimeout(keepInView, 350); setTimeout(keepInView, 700); });
+    if (window.visualViewport && !window.__bpVV) { window.__bpVV = true; visualViewport.addEventListener("resize", () => { const i = document.getElementById("guess"); if (i && document.activeElement === i) { const c = i.closest(".card"); window.scrollTo({top: c.getBoundingClientRect().top + window.scrollY - document.querySelector("header").getBoundingClientRect().height - 8}); } }); }
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); lock(); } });
+    document.getElementById("lock").addEventListener("click", () => lock());
+    const lock = () => {
       const v = Number(inp.value.replace(/[^\d.]/g, ""));
       if (!v) { inp.focus(); return; }
       if (st.i === 0) track("game-started");
       st.guesses[st.i] = v; st.revealed = true; save(); round(true); playReveal(v, Q[st.i].a);
       const r = document.querySelector(".reveal");
       if (r && r.getBoundingClientRect().bottom > innerHeight) r.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
-    });
+    };
   } else {
     document.getElementById("next").addEventListener("click", () => {
       st.revealed = false; st.i++; save();
@@ -435,6 +495,51 @@ function confetti(){
   requestAnimationFrame(frame);
 }
 
+// ---- How you compare: today's scores from the Cloudflare counter ----
+const SCORES_API = "https://ballpark-scores.mattc471.workers.dev";
+const MIN_PLAYERS = 20;
+function postScore(t){ if (isPast) return;
+  try { fetch(SCORES_API + "/score", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({day: today, score: t}), keepalive:true}).catch(() => {}); } catch(e) {}
+}
+function curveSVG(bins, t){
+  // 100 bins of 100 points -> 25 bins of 400 points, lightly smoothed, for a readable shape.
+  const g = Array.from({length:25}, (_,k) => bins.slice(k*4, k*4+4).reduce((a,b)=>a+b,0));
+  const s = g.map((v,k) => (2*v + (g[k-1]||0) + (g[k+1]||0)) / 4);
+  const W = 300, H = 80, mx = Math.max(1, ...s);
+  const pts = s.map((v,k) => [(k+0.5)/s.length*W, H - v/mx*(H-6)]);
+  const line = "M0," + H + " L" + pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" L") + " L" + W + "," + H;
+  const x = Math.min(W, Math.max(0, t/10000*W));
+  return `<svg viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><clipPath id="lt"><rect x="0" y="0" width="${x.toFixed(1)}" height="${H}"/></clipPath></defs>
+    <path d="${line} Z" fill="#1F1929" stroke="#30273D"/>
+    <path d="${line} Z" fill="rgba(109,40,217,.6)" clip-path="url(#lt)"/>
+    <line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="0" y2="${H}" stroke="#F97316" stroke-width="3"/>
+    <text x="${Math.min(W-14, Math.max(14, x)).toFixed(1)}" y="${H+13}" fill="#F97316" font-size="11" font-weight="800" text-anchor="middle" font-family="Inter,sans-serif">YOU</text>
+  </svg>`;
+}
+const okDist = d => d && Array.isArray(d.bins) && d.bins.length === 100 && d.total >= MIN_PLAYERS;
+function renderDist(el, data, t, yesterday){
+  if (!el) return;
+  if (!okDist(data)) { el.innerHTML = ""; return; }
+  const total = data.total;
+  const b = Math.min(99, Math.floor(t/100));
+  let below = 0; for (let k = 0; k < b; k++) below += data.bins[k];
+  below += data.bins[b] / 2;
+  const pct = Math.max(1, Math.min(99, Math.round(100 * below / total)));
+  el.innerHTML = `<div class="head"><span class="pill">${pct >= 50 ? "TOP " + (100 - pct) + "%" : "BEAT " + pct + "%"}</span><small>Better than ${pct}% of ${isPast ? "that day's" : yesterday ? "yesterday's" : "today's"} players</small></div>${curveSVG(data.bins, t)}`;
+}
+// Until today has enough players, compare against yesterday's full day instead.
+const dayBefore = d => new Date(Date.parse(d + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
+const getDist = day => fetch(SCORES_API + "/dist?day=" + encodeURIComponent(day)).then(r => r.ok ? r.json() : null).catch(() => null);
+async function loadDist(t){
+  if (!document.getElementById("dist")) return;
+  const d = await getDist(today);
+  if (okDist(d)) return renderDist(document.getElementById("dist"), d, t, false);
+  if (isPast) return renderDist(document.getElementById("dist"), null, t, false);
+  const y = await getDist(dayBefore(today));
+  renderDist(document.getElementById("dist"), okDist(y) ? y : null, t, true);
+}
+
 function results(){
   const t = total(), tier = tierFor(t);
   const stats = loadStats();
@@ -451,44 +556,85 @@ function results(){
   if (!st.finished) {
     st.finished = true; save();
     track("game-finished");
+    postScore(t);
     track("verdict-" + tier.name.toLowerCase().replace(/[^a-z]+/g, "-"));
   }
   const blocks = st.guesses.map((g,k) => { const p = score(g,Q[k].a); return p>=900?"🟩":p>=800?"🟨":p>=650?"🟧":"🟥"; }).join("");
-  const share = `Ballpark ${today}\n${fmt(t)} / 10,000\n${verdict}\n${blocks}` + (SITE_URL ? `\n${SITE_URL}` : "");
-  app.innerHTML = `<p class="done-msg">That's it for today. New questions tomorrow.</p>
+  const playedNote = isPast ? ` (played ${new Date().toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "America/New_York"})})` : "";
+  const share = `Ballpark ${today}${playedNote}\n${fmt(t)} / 10,000\n${verdict}\n${blocks}` + (SITE_URL ? `\n${SITE_URL}` : "");
+  app.innerHTML = `<p class="done-msg">${isPast ? "Past day: " + esc(dayLabel(today)) + "." : "That's it for today. New questions tomorrow."}</p>
     <div class="modal" role="dialog" aria-modal="true" aria-label="Your final score">
       <div class="pop">
         <p class="eyebrow">Final score · ${today}</p>
         <p class="big">${fmt(t)}</p>
         <p class="of">of 10,000</p>
         <h2 class="verdict">${esc(verdict)}</h2>
-        <div class="share" id="share" aria-label="Shareable result">
-          <div class="s1">Ballpark ${esc(today)}</div>
+        <div class="vsq" role="img" aria-label="Your 10 answers by closeness">${st.guesses.map((g,k) => { const p = score(g,Q[k].a); return `<i style="background:${p>=900?"#22C55E":p>=800?"#EAB308":p>=650?"#F97316":"#EF4444"}"></i>`; }).join("")}</div>
+        <div class="dist" id="dist"></div>
+        <div class="share" id="share" aria-label="Shareable result" hidden>
+          <div class="s1">Ballpark ${esc(today)}${esc(playedNote)}</div>
           <div class="s2">${fmt(t)} / 10,000</div>
           <div class="s2">${esc(verdict)}</div>
           <div class="s3">${blocks}</div>
           ${SITE_URL ? `<a class="s4" href="${esc(SITE_URL)}">${esc(SITE_URL.replace(/^https?:\/\//, ""))}</a>` : ""}
         </div>
-        <div class="row"><button id="copy">Copy result</button><button class="ghost" id="audit">See every answer</button><span class="src" id="msg" aria-live="polite"></span></div>
-        <div class="stats">
-          <div><b>${fmt(played)}</b><small>Played</small></div>
-          <div><b>${fmt(avg)}</b><small>Average</small></div>
-          <div><b>${fmt(best)}</b><small>Best</small></div>
-        </div>
-        <p class="next">New questions in <b id="next">${untilNext()}</b></p>
+        <button id="copy" class="copyb">Copy result to share</button><span class="src" id="msg" aria-live="polite"></span>
+        <div class="links"><button class="ghost" id="audit">See every answer</button><button class="ghost" id="pastbtn">Past days →</button></div>
+        <p class="mini">Played <b>${fmt(played)}</b> · Avg <b>${fmt(avg)}</b> · Best <b>${fmt(best)}</b><br>New questions in <b id="next">${untilNext()}</b></p>
       </div>
     </div>`;
   header();
   if (celebrate) confetti();
+  loadDist(t);
   clearInterval(nextTimer);
   nextTimer = setInterval(() => { const el = document.getElementById("next"); if (el) el.textContent = untilNext(); else clearInterval(nextTimer); }, 30000);
   document.getElementById("copy").addEventListener("click", async () => {
     const m = document.getElementById("msg");
     track("shared");
     try { await navigator.clipboard.writeText(share); m.textContent = "Copied."; }
-    catch(e) { const r = document.createRange(); r.selectNodeContents(document.getElementById("share")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); m.textContent = "Select the text above and copy it."; }
+    catch(e) { const r = document.createRange(); document.getElementById("share").hidden = false; r.selectNodeContents(document.getElementById("share")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); m.textContent = "Select the text above and copy it."; }
   });
   document.getElementById("audit").addEventListener("click", () => { track("audit-opened"); audit(); });
+  document.getElementById("pastbtn").addEventListener("click", () => { track("past-days-opened"); pastDays(); });
+}
+
+// ---- Past days: every day so far, newest first ----
+function pastDays(){
+  const prefix = KEY.slice(0, KEY.indexOf(today));
+  const days = Object.keys(SETS).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= realToday).sort().reverse();
+  const sqColor = p => p>=900 ? "#22C55E" : p>=800 ? "#EAB308" : p>=650 ? "#F97316" : "#EF4444";
+  let played = 0;
+  const rows = days.map(d => {
+    const qs = SETS[d];
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(prefix + d + "-" + qs.map(q => q.a).join("."))); } catch(e) {}
+    const g = (s && Array.isArray(s.guesses)) ? s.guesses : [];
+    const done = g.length >= qs.length && s && s.finished;
+    if (done) played++;
+    const t = g.reduce((a, x, k) => a + score(x, qs[k].a), 0);
+    const href = location.pathname + (d === realToday ? "" : "?day=" + d);
+    const dd = new Date(d + "T12:00:00Z");
+    const wd = d === realToday ? "TODAY" : dd.toLocaleDateString("en-US", {weekday: "short", timeZone: "UTC"}).toUpperCase();
+    const md = dd.toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
+    let mid, right;
+    if (done) {
+      mid = `<strong>${esc(s.verdict || "Finished")}</strong><span class="sq" aria-hidden="true">${g.map((x,k) => `<i style="background:${sqColor(score(x, qs[k].a))}"></i>`).join("")}</span>`;
+      right = `<span class="s"><b>${fmt(t)}</b><span>See results</span></span>`;
+    } else if (g.length) {
+      mid = `<strong>${esc(md)}</strong><em>${g.length} of ${qs.length} answered</em>`;
+      right = `<span class="go">Continue</span>`;
+    } else {
+      mid = `<strong>${esc(md)}</strong><em>${d === realToday ? "Today's game" : "Not played yet"}</em>`;
+      right = `<span class="go">Play</span>`;
+    }
+    return `<a class="prow${d === today ? " now" : ""}" href="${esc(href)}" aria-label="${esc(md)}"><span class="d"><span>${wd}</span><b>${dd.getUTCDate()}</b></span><span class="m">${mid}</span>${right}</a>`;
+  }).join("");
+  app.innerHTML = `<section class="past">
+    <div class="bar"><button class="ghost" id="pback">← Back</button><span class="pill">${played} of ${days.length} played</span></div>
+    <h1>Past days</h1><p class="lede">Play any day you missed, or revisit your results.</p>
+    <div class="plist">${rows}</div></section>`;
+  document.getElementById("pback").addEventListener("click", () => { st.i >= Q.length ? results() : round(); window.scrollTo(0, 0); });
+  window.scrollTo(0, 0);
 }
 
 function audit(){
