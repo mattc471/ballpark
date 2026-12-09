@@ -5,6 +5,7 @@
 //   POST /e      {"day":"YYYY-MM-DD","name":"game-started"} -> counts one game event
 //   GET  /stats?day=YYYY-MM-DD                       -> {"day","events":{name:count}, games, average}
 //   POST /game   {gid,day,past,total,verdict,guesses[10],scores[10]} -> saves one finished game (once per gid)
+//        optional: since (first day this device played), n (games played on this device)
 //   GET  /qstats?day=YYYY-MM-DD                      -> per-question average points and median guess
 // The table is created automatically on first use.
 const ORIGINS = ["https://ballpark.fusedviews.com", "http://ballpark.fusedviews.com"];
@@ -40,6 +41,10 @@ async function setup(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS games (gid TEXT PRIMARY KEY, day TEXT NOT NULL, past INTEGER NOT NULL, total INTEGER NOT NULL, verdict TEXT, guesses TEXT NOT NULL, scores TEXT NOT NULL, created TEXT NOT NULL)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS games_day ON games (day)")
   ]);
+  // Columns added later; ALTER fails harmlessly once they exist.
+  for (const col of ["since TEXT", "n INTEGER"]) {
+    try { await env.DB.prepare("ALTER TABLE games ADD COLUMN " + col).run(); } catch (e) {}
+  }
   ready = true;
 }
 
@@ -67,9 +72,11 @@ export default {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < "2026-12-07" || day > etDay(0)) return json(req, {error: "bad day"}, 400);
       if (!Number.isInteger(total) || total < 0 || total > 10000) return json(req, {error: "bad total"}, 400);
       if (!nums(b.guesses, 0, 1e9) || !nums(b.scores, 0, 1000)) return json(req, {error: "bad answers"}, 400);
+      const since = /^\d{4}-\d{2}-\d{2}$/.test(String(b.since || "")) ? String(b.since) : null;
+      const n = Number.isInteger(b.n) && b.n >= 1 && b.n <= 10000 ? b.n : null;
       await setup(env);
-      const ins = await env.DB.prepare("INSERT OR IGNORE INTO games (gid, day, past, total, verdict, guesses, scores, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)")
-        .bind(gid, day, past, total, verdict, JSON.stringify(b.guesses), JSON.stringify(b.scores), new Date().toISOString()).run();
+      const ins = await env.DB.prepare("INSERT OR IGNORE INTO games (gid, day, past, total, verdict, guesses, scores, created, since, n) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)")
+        .bind(gid, day, past, total, verdict, JSON.stringify(b.guesses), JSON.stringify(b.scores), new Date().toISOString(), since, n).run();
       const isNew = ins.meta && ins.meta.changes === 1;
       // Same-day games feed that day's curve; late (past-day) games never change it.
       if (isNew && !past) {
@@ -111,9 +118,11 @@ export default {
       const {results} = await env.DB.prepare("SELECT name, n FROM events WHERE day = ?1").bind(day).all();
       const fin = await env.DB.prepare("SELECT SUM(n) AS t FROM bins WHERE day = ?1").bind(day).first();
       const gm = await env.DB.prepare("SELECT COUNT(*) AS c, AVG(total) AS a, SUM(past) AS p FROM games WHERE day = ?1").bind(day).first();
+      // Players of that day's game, split by when their device first played (games with no "since" are from before this was tracked).
+      const rp = await env.DB.prepare("SELECT SUM(CASE WHEN since IS NULL THEN 0 WHEN since < ?1 THEN 1 ELSE 0 END) AS ret, SUM(CASE WHEN since >= ?1 THEN 1 ELSE 0 END) AS fresh, SUM(CASE WHEN since IS NULL THEN 1 ELSE 0 END) AS unk FROM games WHERE day = ?1 AND past = 0").bind(day).first();
       const events = {};
       for (const row of results) events[row.name] = row.n;
-      return json(req, {day, events, scoresRecorded: (fin && fin.t) || 0, games: (gm && gm.c) || 0, pastDayGames: (gm && gm.p) || 0, average: gm && gm.a ? Math.round(gm.a) : null});
+      return json(req, {day, events, scoresRecorded: (fin && fin.t) || 0, games: (gm && gm.c) || 0, pastDayGames: (gm && gm.p) || 0, returningPlayers: (rp && rp.ret) || 0, firstTimePlayers: (rp && rp.fresh) || 0, notTracked: (rp && rp.unk) || 0, average: gm && gm.a ? Math.round(gm.a) : null});
     }
 
     if (req.method === "GET" && url.pathname === "/dist") {

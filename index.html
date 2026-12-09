@@ -452,6 +452,19 @@ const tierFor = t => TIERS.find(x => t >= x.min);
 
 const STATS_KEY = "ballpark-stats";
 function loadStats(){ try { const v = JSON.parse(localStorage.getItem(STATS_KEY)); if (v && v.days) return v; } catch(e) {} return {days:{}}; }
+// The first day this device played, kept once, to tell returning players from new ones.
+function firstPlayed(){
+  try {
+    let s = localStorage.getItem("ballpark-since");
+    if (!s) {
+      const ks = Object.keys(loadStats().days).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= realToday).sort();
+      s = ks.length ? ks[0] : realToday;
+      localStorage.setItem("ballpark-since", s);
+    }
+    return s;
+  } catch(e) { return null; }
+}
+firstPlayed();
 function untilNext(){
   // seconds until the next 4am Eastern rollover
   const p = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York", hour12:false, hour:"2-digit", minute:"2-digit", second:"2-digit"})
@@ -503,6 +516,8 @@ function postScore(t){
   if (!st.gid) { st.gid = (Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12)); save(); }
   const rec = {gid: st.gid, day: today, past: isPast, total: t, verdict: st.verdict || "",
     guesses: st.guesses.map(Number), scores: st.guesses.map((g, k) => score(g, Q[k].a))};
+  const since = firstPlayed(); if (since) rec.since = since;
+  const n = Object.keys(loadStats().days).length; if (n) rec.n = n;
   try {
     fetch(SCORES_API + "/game", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(rec), keepalive:true})
       .then(r => r.ok ? r.json() : null).then(d => { if (d && d.ok) { st.sent = true; save(); } }).catch(() => {});
