@@ -528,7 +528,7 @@ function renderDist(el, data, t, yesterday){
   let below = 0; for (let k = 0; k < b; k++) below += data.bins[k];
   below += data.bins[b] / 2;
   const pct = Math.max(1, Math.min(99, Math.round(100 * below / total)));
-  el.innerHTML = `<div class="head"><span class="pill">${pct >= 50 ? "TOP " + (100 - pct) + "%" : "BEAT " + pct + "%"}</span><small>Better than ${pct}% of ${fmt(total)} players ${isPast ? "that day" : yesterday ? "yesterday" : "today"}</small></div>${curveSVG(data.bins, t)}`;
+  el.innerHTML = `<div class="head"><span class="pill">${pct >= 50 ? "TOP " + (100 - pct) + "%" : "BEAT " + pct + "%"}</span><small>Better than ${pct}% of ${isPast ? "that day's" : yesterday ? "yesterday's" : "today's"} players</small></div>${curveSVG(data.bins, t)}`;
 }
 // Until today has enough players, compare against yesterday's full day instead.
 const dayBefore = d => new Date(Date.parse(d + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
