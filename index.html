@@ -201,10 +201,10 @@ const SETS = {
     {sport:"College football",q:"How many national championships did Nick Saban win as a head coach?",a:7,unit:"national titles",src:"CBS Sports",url:"https://www.cbssports.com/college-football/news/nick-saban-retires-seven-time-national-championship-winning-coach-72-exits-alabama-after-17-seasons/"}
   ],
   "2026-12-10": [
-    {sport:"NBA",q:"What was LeBron James's lowest point total in an NBA Finals game?",a:8,unit:"points",src:"StatMuse",url:"https://statmuse.com/nba/ask/lebron-2011-finals-stats-game-4"},
+    {sport:"NBA",q:"What's the fewest points LeBron James scored in a single NBA Finals game?",a:8,unit:"points",src:"StatMuse",url:"https://statmuse.com/nba/ask/lebron-2011-finals-stats-game-4"},
     {sport:"Track",q:"What was Usain Bolt's top speed during his 9.58 world-record 100m, in mph? (Decimals allowed)",a:27.8,unit:"mph",src:"Sky Sports",url:"https://www.skysports.com/athletics/news/12040/10971341/usain-bolt-what-makes-him-the-fastest-man-in-the-world-sky-sports-investigates"},
     {sport:"NHL",q:"How much does the Stanley Cup weigh, in pounds? (Decimals allowed)",a:34.5,unit:"pounds",src:"Hockey Hall of Fame",url:"https://hhof.com/thecollection/stanleycup_factsfirstsfauxpaus.html"},
-    {sport:"College football",q:"How many points did Auburn score in the Kick Six game?",a:34,unit:"points",src:"Times Free Press",url:"https://www.timesfreepress.com/news/2020/jun/25/auburn-34-alabam28-2013-navigating-thousands/"},
+    {sport:"College football",q:"How many points did Auburn score in the Kick Six game (the 2013 Iron Bowl vs. Alabama)?",a:34,unit:"points",src:"Times Free Press",url:"https://www.timesfreepress.com/news/2020/jun/25/auburn-34-alabam28-2013-navigating-thousands/"},
     {sport:"MLB",q:"How many career wins did Roy Halladay have?",a:203,unit:"wins",src:"Baseball-Reference",url:"https://www.baseball-reference.com/players/h/hallaro01.shtml"},
     {sport:"NBA",q:"How many points did Michael Jordan score in the Flu Game?",a:38,unit:"points",src:"theScore",url:"https://www.thescore.com/news/778745"},
     {sport:"NFL",q:"What's the NFL record for the longest field goal, in yards?",a:68,unit:"yards",src:"NFL.com",url:"https://www.nfl.com/news/jaguars-cam-little-doesn-t-believe-his-68-yard-record-will-be-broken"},
@@ -359,9 +359,10 @@ function round(fresh){
   if (!done) {
     const inp = document.getElementById("guess");
     inp.focus();
-    if (q.dot) inp.value = ".";
+    const small = q.dot || q.a < 1; // answers under 1, like batting averages: ".245" or "245" both mean .245
+    if (small) inp.value = ".";
     inp.addEventListener("input", () => {
-      if (q.dot) { inp.value = "." + inp.value.replace(/^0*\.?/, "").replace(/\D/g, "").slice(0, 3); return; }
+      if (small) { inp.value = "." + inp.value.replace(/^0*\.?/, "").replace(/\D/g, "").slice(0, 3); return; }
       const raw = inp.value.replace(/[^\d.]/g, "");
       const [whole, ...rest] = raw.split(".");
       const dec = rest.length ? "." + rest.join("").slice(0, 2) : "";
@@ -380,8 +381,9 @@ function round(fresh){
     inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); lock(); } });
     document.getElementById("lock").addEventListener("click", () => lock());
     const lock = () => {
-      const v = Number(inp.value.replace(/[^\d.]/g, ""));
+      let v = Number(inp.value.replace(/[^\d.]/g, ""));
       if (!v) { inp.focus(); return; }
+      if (small && v >= 1) v = v / 10 ** String(Math.trunc(v)).length;
       if (st.i === 0) track("game-started");
       st.guesses[st.i] = v; st.revealed = true; save(); round(true); playReveal(v, Q[st.i].a);
       const r = document.querySelector(".reveal");
