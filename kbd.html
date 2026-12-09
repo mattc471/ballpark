@@ -122,11 +122,12 @@ td.p{text-align:right;font-weight:800;color:var(--ember);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.fill,.mark,.gap,.anim .pts,.anim .facts,.anim .row{transition:none}}
 .about{padding-block:8px 40px}.about h2{font:900 22px/1.1 "Big Shoulders Display",Impact,sans-serif;color:var(--mute);margin:0 0 6px}.about p{font-size:14px;line-height:1.55;color:var(--mute);max-width:68ch;margin:0}
 @media(max-width:600px){table{font-size:13px}td{padding:7px 4px}
-  header{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:14px}
+  .reveal,.card{scroll-margin-top:120px}
   .hwrap{flex-wrap:nowrap;align-items:center}
-  h1{font-size:30px}.sub{display:none}
-  .dots{margin-top:6px;gap:4px}.dot{width:15px;height:6px}
-  .score{text-align:right}.score b{font-size:28px}.score span{font-size:11px}
+  h1{font-size:42px}.sub{display:none}
+  .dots{margin-top:8px;gap:5px}.dot{width:18px;height:7px}
+  .score{text-align:right}.score b{font-size:40px}.score span{font-size:12px}
   main{padding-block:14px 40px}
   .top{padding:10px 16px}.body{padding:16px 16px 20px}
   .q{font-size:27px;margin-bottom:14px}
@@ -331,11 +332,12 @@ function round(fresh){
     const keepInView = () => {
       if (document.activeElement !== inp || innerWidth > 700) return;
       const card = inp.closest(".card");
-      const top = card.getBoundingClientRect().top + window.scrollY - 8;
+      const hd = document.querySelector("header").getBoundingClientRect().height;
+      const top = card.getBoundingClientRect().top + window.scrollY - hd - 8;
       if (Math.abs(window.scrollY - top) > 4) window.scrollTo({top, behavior: "auto"});
     };
     inp.addEventListener("focus", () => { setTimeout(keepInView, 60); setTimeout(keepInView, 350); setTimeout(keepInView, 700); });
-    if (window.visualViewport && !window.__bpVV) { window.__bpVV = true; visualViewport.addEventListener("resize", () => { const i = document.getElementById("guess"); if (i && document.activeElement === i) { const c = i.closest(".card"); window.scrollTo({top: c.getBoundingClientRect().top + window.scrollY - 8}); } }); }
+    if (window.visualViewport && !window.__bpVV) { window.__bpVV = true; visualViewport.addEventListener("resize", () => { const i = document.getElementById("guess"); if (i && document.activeElement === i) { const c = i.closest(".card"); window.scrollTo({top: c.getBoundingClientRect().top + window.scrollY - document.querySelector("header").getBoundingClientRect().height - 8}); } }); }
     inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); lock(); } });
     document.getElementById("lock").addEventListener("click", () => lock());
     const lock = () => {
