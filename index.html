@@ -274,7 +274,7 @@ const Q = SETS[today] || (past.length ? SETS[past[past.length-1]] : SETS["defaul
 const KEY = "ballpark-" + today + "-" + Q.map(q => q.a).join(".");
 const fmt = n => (n > 0 && n < 1) ? Number(n).toFixed(3).replace(/^0/, "") : Number(n).toLocaleString("en-US", {maximumFractionDigits: 1});
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const track = name => { try { const n = (isPast ? "past-" : "") + name; window.goatcounter?.count?.({path: n, title: n, event: true}); } catch(e) {} };
+const track = name => { try { const n = (isPast && !name.startsWith("past-") ? "past-" : "") + name; window.goatcounter?.count?.({path: n, title: n, event: true}); } catch(e) {} };
 const score = (g,a) => Math.round(Math.max(0, 1 - Math.abs(g-a)/a) * 1000);
 
 let st = {i:0, guesses:[], revealed:false};
