@@ -6,7 +6,7 @@
 //   GET  /stats?day=YYYY-MM-DD                       -> {"day","events":{name:count}, games, average}
 //   POST /game   {gid,day,past,total,verdict,guesses[10],scores[10]} -> saves one finished game (once per gid)
 //        optional: since (first day this device played), n (games played on this device)
-//   GET  /qstats?day=YYYY-MM-DD                      -> per-question average points and median guess
+//   GET  /qstats?day=YYYY-MM-DD[&country=CA]         -> per-question average points and median guess (optionally one country)
 // The table is created automatically on first use.
 const ORIGINS = ["https://ballpark.fusedviews.com", "http://ballpark.fusedviews.com"];
 const BINS = 100; // 0-99, 100-199, ... 9900-10000
@@ -42,7 +42,7 @@ async function setup(env) {
     env.DB.prepare("CREATE INDEX IF NOT EXISTS games_day ON games (day)")
   ]);
   // Columns added later; ALTER fails harmlessly once they exist.
-  for (const col of ["since TEXT", "n INTEGER"]) {
+  for (const col of ["since TEXT", "n INTEGER", "country TEXT"]) {
     try { await env.DB.prepare("ALTER TABLE games ADD COLUMN " + col).run(); } catch (e) {}
   }
   ready = true;
@@ -74,9 +74,11 @@ export default {
       if (!nums(b.guesses, 0, 1e9) || !nums(b.scores, 0, 1000)) return json(req, {error: "bad answers"}, 400);
       const since = /^\d{4}-\d{2}-\d{2}$/.test(String(b.since || "")) ? String(b.since) : null;
       const n = Number.isInteger(b.n) && b.n >= 1 && b.n <= 10000 ? b.n : null;
+      // Country only (two letters from Cloudflare), never anything more precise.
+      const country = /^[A-Z]{2}$/.test(String((req.cf && req.cf.country) || "")) ? req.cf.country : null;
       await setup(env);
-      const ins = await env.DB.prepare("INSERT OR IGNORE INTO games (gid, day, past, total, verdict, guesses, scores, created, since, n) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)")
-        .bind(gid, day, past, total, verdict, JSON.stringify(b.guesses), JSON.stringify(b.scores), new Date().toISOString(), since, n).run();
+      const ins = await env.DB.prepare("INSERT OR IGNORE INTO games (gid, day, past, total, verdict, guesses, scores, created, since, n, country) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)")
+        .bind(gid, day, past, total, verdict, JSON.stringify(b.guesses), JSON.stringify(b.scores), new Date().toISOString(), since, n, country).run();
       const isNew = ins.meta && ins.meta.changes === 1;
       // Same-day games feed that day's curve; late (past-day) games never change it.
       if (isNew && !past) {
@@ -90,14 +92,19 @@ export default {
       const day = url.searchParams.get("day") || etDay(0);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return json(req, {error: "bad day"}, 400);
       await setup(env);
-      const {results} = await env.DB.prepare("SELECT guesses, scores FROM games WHERE day = ?1 AND past = 0").bind(day).all();
+      // Optional ?country=CA (two letters) limits the stats to players from that country.
+      const cc = (url.searchParams.get("country") || "").toUpperCase();
+      if (cc && !/^[A-Z]{2}$/.test(cc)) return json(req, {error: "bad country"}, 400);
+      const {results} = cc
+        ? await env.DB.prepare("SELECT guesses, scores FROM games WHERE day = ?1 AND past = 0 AND country = ?2").bind(day, cc).all()
+        : await env.DB.prepare("SELECT guesses, scores FROM games WHERE day = ?1 AND past = 0").bind(day).all();
       const per = [];
       for (const row of results) {
         const g = JSON.parse(row.guesses), sc = JSON.parse(row.scores);
         sc.forEach((v, i) => { (per[i] = per[i] || {pts: [], guesses: []}); per[i].pts.push(v); per[i].guesses.push(g[i]); });
       }
       const med = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
-      return json(req, {day, games: results.length, questions: per.map((q, i) => ({q: i + 1, avgPoints: Math.round(q.pts.reduce((a, b) => a + b, 0) / q.pts.length), medianGuess: med(q.guesses), nailed: q.pts.filter(v => v >= 980).length}))});
+      return json(req, {day, country: cc || "all", games: results.length, questions: per.map((q, i) => ({q: i + 1, avgPoints: Math.round(q.pts.reduce((a, b) => a + b, 0) / q.pts.length), medianGuess: med(q.guesses), nailed: q.pts.filter(v => v >= 980).length}))});
     }
 
     if (req.method === "POST" && url.pathname === "/e") {
