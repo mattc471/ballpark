@@ -41,6 +41,23 @@ for (const [key, qs] of Object.entries(SETS)) {
     }
   });
 }
+// No repeats, ever: every question in today's and upcoming sets must differ from every
+// question in every other set (past days and the default set included), word for word
+// AND in substance (same key words, e.g. the same player and stat with different phrasing).
+const STOP = new Set("a an the of in on at to for by with and or was were is are did does do how many much what whats which who his her their its he she they it that this as from into during ever all time times career regularseason total number".split(" "));
+const words = q => new Set(q.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w && !STOP.has(w)).map(w => w.length > 3 ? w.replace(/s$/, "") : w));
+const allQs = [];
+for (const [key, qs] of Object.entries(SETS)) if (Array.isArray(qs)) qs.forEach((q, i) => allQs.push({key, i, q: q.q, w: words(q.q)}));
+for (const a of allQs) {
+  if (a.key === "default" || a.key < etToday) continue;
+  for (const b of allQs) {
+    if (b === a || (b.key === a.key && b.i > a.i)) continue;
+    if (b.key !== "default" && b.key >= etToday && b.key > a.key) continue; // each pair once
+    const inter = [...a.w].filter(x => b.w.has(x)).length, union = new Set([...a.w, ...b.w]).size;
+    const sim = union ? inter / union : 0;
+    if (sim >= 0.6) fail(`set ${a.key} #${a.i + 1} repeats set ${b.key} #${b.i + 1}: "${a.q}" ~ "${b.q}"`);
+  }
+}
 const upcoming = Object.keys(SETS).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k >= etToday).sort();
 if (!upcoming.includes(etToday)) fail(`no set for today (${etToday}); players would see an old set`);
 
