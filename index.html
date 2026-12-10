@@ -585,7 +585,7 @@ function results(){
     postScore(t);
     track("verdict-" + tier.name.toLowerCase().replace(/[^a-z]+/g, "-"));
   }
-  const blocks = st.guesses.map((g,k) => { const p = score(g,Q[k].a); return p>=900?"🟩":p>=800?"🟨":p>=650?"🟧":"🟥"; }).join("");
+  const blocks = st.guesses.map((g,k) => { const p = score(g,Q[k].a); return p>=980?"🎯":p>=900?"🟩":p>=800?"🟨":p>=650?"🟧":"🟥"; }).join("");
   const playedNote = isPast ? ` (played ${new Date().toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "America/New_York"})})` : "";
   const share = `Ballpark ${today}${playedNote}\n${fmt(t)} / 10,000\n${verdict}\n${blocks}` + (SITE_URL ? `\n${SITE_URL}` : "");
   app.innerHTML = `<p class="done-msg">${isPast ? "Past day: " + esc(dayLabel(today)) + "." : "That's it for today. New questions tomorrow."}</p>
