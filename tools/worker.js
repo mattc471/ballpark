@@ -262,22 +262,11 @@ export default {
     if (req.method === "GET" && url.pathname === "/usage/health") {
       if (!env.STATS_KEY) return new Response("Not found", {status: 404});
       const t = etNow(), gc = await traffic(env, addDays(t.day, -1));
-      if (url.searchParams.get("probe")) {
-        const base = "https://mattc471.goatcounter.com/api/v0/", st = etMidnight(addDays(t.day, -1)).toISOString().slice(0, 19) + "Z", out = {};
-        for (const p of ["stats/hits?start=" + st + "&limit=100", "stats/hits", "stats/hits?limit=5", "stats/total?start=" + st, "me"]) {
-          try {
-            const r = await fetch(base + p, {headers: {"Authorization": "Bearer " + (env.GOATCOUNTER_TOKEN || ""), "Content-Type": "application/json"}});
-            const txt = await r.text();
-            let shape = "";
-            try { const j = JSON.parse(txt); shape = r.ok ? "keys " + Object.keys(j).join(",") + (Array.isArray(j.hits) ? " hits " + j.hits.length : "") : txt.slice(0, 120); } catch (e) { shape = txt.slice(0, 80); }
-            out[p.split("?")[0] + (p.includes("?") ? "?" + p.split("?")[1].split("&").map(x => x.split("=")[0]).join("&") : "")] = r.status + " " + shape;
-          } catch (e) { out[p] = "fetch error"; }
-        }
-        return new Response(JSON.stringify(out), {headers: {"Content-Type": "application/json", "Cache-Control": "no-store"}});
-      }
       const days = Object.keys(gc.days).sort();
+      const yo = (gc.days[addDays(t.day, -1)] || {}).opened || [];
       return new Response(JSON.stringify({goatcounter: gc.error || "ok", etDay: t.day, etHour: t.hour, daysReported: days,
-        todayHoursReported: ((gc.days[t.day] || {}).opened || []).length, daysAheadOfNewYork: days.filter(d => d > t.day).length > 0}),
+        todayHoursReported: ((gc.days[t.day] || {}).opened || []).length, daysAheadOfNewYork: days.filter(d => d > t.day).length > 0,
+        yesterdayBusiestHour: yo.length ? yo.indexOf(Math.max(...yo)) : null}),
         {headers: {"Content-Type": "application/json", "Cache-Control": "no-store"}});
     }
 
