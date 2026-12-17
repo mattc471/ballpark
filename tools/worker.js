@@ -10,6 +10,7 @@
 // Private page for the owner (needs the secret STATS_KEY; answers 404 without the right key):
 //   GET  /usage?k=KEY                                -> live usage and scores page (HTML, phone-friendly)
 //   GET  /usage.json?k=KEY                           -> the same numbers as JSON
+//   GET  /usage/health                               -> setup check (GoatCounter key ok? days in New York time?), no numbers
 //   Traffic comes from the GoatCounter API (secret GOATCOUNTER_TOKEN, a read-only key); scores from this database.
 // The table is created automatically on first use.
 const ORIGINS = ["https://ballpark.fusedviews.com", "http://ballpark.fusedviews.com"];
@@ -252,6 +253,16 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, {status: 204, headers: cors(req)});
+
+    // Setup check with no numbers in it: is the GoatCounter key working, and do its days line up with New York time?
+    if (req.method === "GET" && url.pathname === "/usage/health") {
+      if (!env.STATS_KEY) return new Response("Not found", {status: 404});
+      const t = etNow(), gc = await traffic(env, addDays(t.day, -1));
+      const days = Object.keys(gc.days).sort();
+      return new Response(JSON.stringify({goatcounter: gc.error || "ok", etDay: t.day, etHour: t.hour, daysReported: days,
+        todayHoursReported: ((gc.days[t.day] || {}).opened || []).length, daysAheadOfNewYork: days.filter(d => d > t.day).length > 0}),
+        {headers: {"Content-Type": "application/json", "Cache-Control": "no-store"}});
+    }
 
     if (req.method === "GET" && (url.pathname === "/usage" || url.pathname === "/usage.json")) {
       if (!(await keyOk(url, env))) return new Response("Not found", {status: 404});
