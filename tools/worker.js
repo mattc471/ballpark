@@ -109,7 +109,11 @@ async function traffic(env, startDay) {
   try {
     r = await fetch(GC_API + "?start=" + start + "&limit=100", {headers: {"Authorization": "Bearer " + env.GOATCOUNTER_TOKEN, "Content-Type": "application/json"}});
   } catch (e) { return {days: {}, error: "couldn't reach GoatCounter"}; }
-  if (!r.ok) return {days: {}, error: "GoatCounter answered " + r.status};
+  if (!r.ok) {
+    let msg = "";
+    try { msg = (await r.text()).replace(/\s+/g, " ").slice(0, 160); } catch (e) {}
+    return {days: {}, error: "GoatCounter answered " + r.status + (msg ? " (" + msg + ")" : "")};
+  }
   const data = await r.json();
   const names = {"/": "opened", "game-started": "started", "game-finished": "finished", "shared": "shared"};
   const days = {};
