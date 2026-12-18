@@ -75,6 +75,17 @@ const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const memo = {}; // short-lived cache inside one worker instance
 
+// Reuse a result for ttl milliseconds inside this worker instance, so repeat page loads don't re-read the database.
+// (Cloudflare's Cache API does nothing on *.workers.dev addresses, so this cache lives in memory.)
+const REUSE_MS = 5 * 60 * 1000;
+async function reuse(key, ttl, compute) {
+  const now = Date.now(), hit = memo["r:" + key];
+  if (hit && now - hit.at < ttl) return hit.v;
+  const v = compute();
+  memo["r:" + key] = {at: now, v};
+  try { return await v; } catch (e) { delete memo["r:" + key]; throw e; }
+}
+
 function etNow() {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"})
     .formatToParts(new Date()).map(x => [x.type, x.value]));
@@ -211,7 +222,7 @@ function usagePage(u) {
   const rows = u.days.map((d, i) => `<tr class="${i === u.days.length - 1 ? "now" : ""}"><td>${esc(dayShort(d.day))}</td><td>${fmt(d.opened)}</td><td>${fmt(d.finished)}</td><td>${fmt(d.shared)}</td><td>${d.shareRate == null ? "–" : d.shareRate + "%"}</td><td class="muted">${fmt(d.fullDayOpened == null ? u.today.opened : d.fullDayOpened)}</td></tr>`).join("");
   const qlist = u.questions.map(q => `<li><b class="${q.avgPoints === lo ? "lo" : q.avgPoints === hi ? "hi" : ""}">${fmt(q.avgPoints)}</b> ${esc(short(q.text, 70)) || "Question " + q.q}<div class="muted small">Answer ${esc(fmt(q.answer))} ${esc(q.unit)} · typical guess ${esc(fmt(q.medianGuess))}${q.avgPoints === lo ? " · hardest" : q.avgPoints === hi ? " · easiest" : ""}</div></li>`).join("");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="refresh" content="120"><meta name="robots" content="noindex,nofollow"><title>Ballpark today</title>
+<meta http-equiv="refresh" content="600"><meta name="robots" content="noindex,nofollow"><title>Ballpark today</title>
 <style>
 :root{--bg:#fff;--ink:#14161a;--muted:#6b7280;--line:#e6e8eb;--soft:#f3f5f7;--accent:#1d5fd1;--other:#9aa3ae;--up:#1a7f37;--down:#c0262d}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1013;--ink:#eef0f3;--muted:#99a1ab;--line:#262a30;--soft:#171a1f;--accent:#5b9dff;--other:#5d6570;--up:#3fb950;--down:#f0626a}}
@@ -234,7 +245,7 @@ ol{padding-left:22px;margin:0}li{margin:0 0 10px}li b{font-variant-numeric:tabul
 .err{background:var(--soft);border-left:3px solid var(--down);padding:8px 10px;border-radius:6px;font-size:13.5px;margin-bottom:12px}
 footer{margin-top:28px;font-size:12px;color:var(--muted)}
 </style></head><body><main>
-<h1>Ballpark today</h1><div class="asof">As of ${esc(u.asOf)} · updates every 2 minutes</div>
+<h1>Ballpark today</h1><div class="asof">As of ${esc(u.asOf)} · updates every 10 minutes</div>
 ${u.trafficError ? `<div class="err">Traffic numbers are missing: ${esc(u.trafficError)}. Scores below are still live.</div>` : ""}
 <div class="kpis">
 <div class="kpi"><span>Opened</span><b>${fmt(u.today.opened)}</b>${chg(t.opened, y.opened)}</div>
@@ -272,7 +283,7 @@ export default {
 
     if (req.method === "GET" && (url.pathname === "/usage" || url.pathname === "/usage.json")) {
       if (!(await keyOk(url, env))) return new Response("Not found", {status: 404});
-      const u = await usageData(env);
+      const u = await reuse("usage", REUSE_MS, () => usageData(env));
       const head = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer"};
       if (url.pathname === "/usage.json") return new Response(JSON.stringify(u), {headers: {"Content-Type": "application/json", ...head}});
       return new Response(usagePage(u), {headers: {"Content-Type": "text/html; charset=utf-8", ...head}});
@@ -320,7 +331,7 @@ export default {
       // Optional ?country=CA (two letters) limits the stats to players from that country.
       const cc = (url.searchParams.get("country") || "").toUpperCase();
       if (cc && !/^[A-Z]{2}$/.test(cc)) return json(req, {error: "bad country"}, 400);
-      return json(req, await questionStats(env, day, cc));
+      return json(req, await reuse("q:" + day + ":" + cc, REUSE_MS, () => questionStats(env, day, cc)));
     }
 
     if (req.method === "POST" && url.pathname === "/e") {
@@ -337,6 +348,7 @@ export default {
     if (req.method === "GET" && url.pathname === "/stats") {
       const day = url.searchParams.get("day") || etDay(0);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return json(req, {error: "bad day"}, 400);
+      return json(req, await reuse("stats:" + day, REUSE_MS, async () => {
       await setup(env);
       const {results} = await env.DB.prepare("SELECT name, n FROM events WHERE day = ?1").bind(day).all();
       const fin = await env.DB.prepare("SELECT SUM(n) AS t FROM bins WHERE day = ?1").bind(day).first();
@@ -345,24 +357,23 @@ export default {
       const rp = await env.DB.prepare("SELECT SUM(CASE WHEN since IS NULL THEN 0 WHEN since < ?1 THEN 1 ELSE 0 END) AS ret, SUM(CASE WHEN since >= ?1 THEN 1 ELSE 0 END) AS fresh, SUM(CASE WHEN since IS NULL THEN 1 ELSE 0 END) AS unk FROM games WHERE day = ?1 AND past = 0").bind(day).first();
       const events = {};
       for (const row of results) events[row.name] = row.n;
-      return json(req, {day, events, scoresRecorded: (fin && fin.t) || 0, games: (gm && gm.c) || 0, pastDayGames: (gm && gm.p) || 0, returningPlayers: (rp && rp.ret) || 0, firstTimePlayers: (rp && rp.fresh) || 0, notTracked: (rp && rp.unk) || 0, average: gm && gm.a ? Math.round(gm.a) : null});
+      return {day, events, scoresRecorded: (fin && fin.t) || 0, games: (gm && gm.c) || 0, pastDayGames: (gm && gm.p) || 0, returningPlayers: (rp && rp.ret) || 0, firstTimePlayers: (rp && rp.fresh) || 0, notTracked: (rp && rp.unk) || 0, average: gm && gm.a ? Math.round(gm.a) : null};
+      }));
     }
 
     if (req.method === "GET" && url.pathname === "/dist") {
       const day = url.searchParams.get("day") || etDay(0);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return json(req, {error: "bad day"}, 400);
-      // Serve from Cloudflare's edge cache for 30 seconds to keep database reads low.
-      const cache = caches.default, key = new Request(url.origin + "/dist?day=" + day);
-      const hit = await cache.match(key);
-      if (hit) { const r = new Response(hit.body, hit); for (const [k, v] of Object.entries(cors(req))) r.headers.set(k, v); return r; }
-      await setup(env);
-      const {results} = await env.DB.prepare("SELECT bin, n FROM bins WHERE day = ?1").bind(day).all();
-      const bins = new Array(BINS).fill(0);
-      let total = 0;
-      for (const row of results) { bins[row.bin] = row.n; total += row.n; }
-      const res = json(req, {day, total, bins}, 200, {"Cache-Control": "public, max-age=30"});
-      ctx.waitUntil(cache.put(key, res.clone()));
-      return res;
+      // Reused for 30 seconds inside this worker instance to keep database reads low.
+      const d = await reuse("dist:" + day, 30 * 1000, async () => {
+        await setup(env);
+        const {results} = await env.DB.prepare("SELECT bin, n FROM bins WHERE day = ?1").bind(day).all();
+        const bins = new Array(BINS).fill(0);
+        let total = 0;
+        for (const row of results) { bins[row.bin] = row.n; total += row.n; }
+        return {day, total, bins};
+      });
+      return json(req, d, 200, {"Cache-Control": "public, max-age=30"});
     }
 
     return json(req, {error: "not found"}, 404);
