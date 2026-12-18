@@ -32,6 +32,7 @@ for (const [key, qs] of Object.entries(SETS)) {
     const at = `set ${key} #${i + 1}`;
     for (const k of ["sport", "q", "unit", "src", "url"]) if (typeof q[k] !== "string" || !q[k].trim()) fail(`${at}: missing ${k}`);
     if (typeof q.a !== "number" || !isFinite(q.a) || q.a <= 0) fail(`${at}: answer must be a positive number`);
+    if (/percent|%/i.test(q.unit || "") && (q.a < 1 || q.a > 100)) fail(`${at}: store a percent as a whole number from 1 to 100 (48, not .48), so typed guesses like 48 and .48 both work`);
     if (q.url && !/^https:\/\//.test(q.url)) fail(`${at}: url must start with https://`);
     if (key !== "default" && key >= etToday && i > 0 && qs[i - 1].sport === q.sport) fail(`${at}: same sport as the round before`);
     if (key >= etToday && key !== "default") {

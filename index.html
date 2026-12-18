@@ -350,15 +350,33 @@ const realToday = new Date(Date.now() - 4 * 3600 * 1000).toLocaleDateString("en-
 // A past day can be played from the Past days list: ?day=YYYY-MM-DD (never a future day).
 const askedDay = new URLSearchParams(location.search).get("day");
 const isPast = !!(askedDay && /^\d{4}-\d{2}-\d{2}$/.test(askedDay) && askedDay < realToday && SETS[askedDay]);
+// An old saved copy of the page may not have today's set yet: load a fresh copy once instead of replaying an old set.
+if (!isPast && !SETS[realToday]) {
+  try {
+    const rk = "ballpark-reloaded-" + realToday;
+    if (!sessionStorage.getItem(rk)) { sessionStorage.setItem(rk, "1"); const u = new URL(location.href); u.searchParams.set("v", realToday); location.replace(u.href); }
+  } catch(e) {}
+}
 const today = isPast ? askedDay : realToday;
 const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"});
 const past = Object.keys(SETS).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= today).sort();
-const Q = SETS[today] || (past.length ? SETS[past[past.length-1]] : SETS["default"]);
+// The set actually shown: today's, or the latest earlier one if today's is missing.
+const setDay = SETS[today] ? today : (past.length ? past[past.length-1] : "default");
+const Q = SETS[setDay];
 const KEY = "ballpark-" + today + "-" + Q.map(q => q.a).join(".");
 const fmt = n => (n > 0 && n < 1) ? Number(n).toFixed(3).replace(/^0/, "") : Number(n).toLocaleString("en-US", {maximumFractionDigits: 1});
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const track = name => { try { const n = (isPast && !name.startsWith("past-") ? "past-" : "") + name; window.goatcounter?.count?.({path: n, title: n, event: true}); } catch(e) {} };
-const score = (g,a) => Math.round(Math.max(0, 1 - Math.abs(g-a)/a) * 1000);
+// Scoring. Exactly right = 1,000. Sets before Dec 18, 2026: lose points by % off the answer (double or more = 0).
+// From Dec 18, 2026: points = the smaller number divided by the bigger one (half and double both score 500).
+const NEW_SCORING_FROM = "2026-12-18";
+const scoreFor = d => d >= NEW_SCORING_FROM
+  ? (g,a) => (g > 0 ? Math.round(Math.min(g,a) / Math.max(g,a) * 1000) : 0)
+  : (g,a) => Math.round(Math.max(0, 1 - Math.abs(g-a)/a) * 1000);
+const score = scoreFor(setDay);
+const SCORE_HINT = setDay >= NEW_SCORING_FROM
+  ? "Exactly right scores 1,000. The further off you are, the fewer points: half or double the answer both score 500."
+  : "Exactly right scores 1,000. You lose points by how far off you are; more than double the answer scores 0.";
 
 let st = {i:0, guesses:[], revealed:false};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.guesses)) st = s; } catch(e) {}
@@ -433,7 +451,7 @@ function round(fresh){
         <input id="guess" name="bp-guess" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore placeholder="Your guess" aria-label="Your guess">
         <button type="button" id="lock">Lock it in</button>
       </div>
-      <p class="hint">Exactly right scores 1,000. You lose points by how far off you are; more than double the answer scores 0.</p>`}
+      <p class="hint">${SCORE_HINT}</p>`}
       ${done ? reveal(q,g,fresh) : ""}
     </div></article>
     <p class="note">Every answer is checked against the linked source.</p>`;
@@ -443,12 +461,13 @@ function round(fresh){
     const inp = document.getElementById("guess");
     inp.focus();
     const small = q.dot || q.a < 1; // answers under 1, like batting averages: ".245" or "245" both mean .245
+    const pct = !small && (/percent|%/i.test(q.unit || "") || /\bpercent\b|%/i.test(q.q)); // percent questions: "48", ".48", "0.48" and "48%" all mean 48%
     if (small) inp.value = ".";
     inp.addEventListener("input", () => {
       if (small) { inp.value = "." + inp.value.replace(/^0*\.?/, "").replace(/\D/g, "").slice(0, 3); return; }
       const raw = inp.value.replace(/[^\d.]/g, "");
       const [whole, ...rest] = raw.split(".");
-      const dec = rest.length ? "." + rest.join("").slice(0, 2) : "";
+      const dec = rest.length ? "." + rest.join("").slice(0, /^0*$/.test(whole) ? 3 : 2) : ""; // ".135" keeps 3 digits so 13.5% survives
       inp.value = whole ? Number(whole).toLocaleString("en-US") + dec : (dec ? "0" + dec : "");
     });
     // Keep the question and the box in view above the phone keyboard.
@@ -467,6 +486,7 @@ function round(fresh){
       let v = Number(inp.value.replace(/[^\d.]/g, ""));
       if (!v) { inp.focus(); return; }
       if (small && v >= 1) v = v / 10 ** String(Math.trunc(v)).length;
+      if (pct && v < 1) v = Math.round(v * 1000) / 10; // a percent typed as a fraction: .48 means 48%
       if (st.i === 0) track("game-started");
       st.guesses[st.i] = v; st.revealed = true; save(); round(true); playReveal(v, Q[st.i].a);
       const r = document.querySelector(".reveal");
@@ -601,7 +621,8 @@ const MIN_PLAYERS = 20;
 function postScore(t){
   if (st.sent || !st.finished || st.guesses.length < Q.length) return;
   if (!st.gid) { st.gid = (Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12)); save(); }
-  const rec = {gid: st.gid, day: today, past: isPast, total: t, verdict: st.verdict || "",
+  if (setDay === "default") return;
+  const rec = {gid: st.gid, day: setDay, past: isPast || setDay !== realToday, total: t, verdict: st.verdict || "",
     guesses: st.guesses.map(Number), scores: st.guesses.map((g, k) => score(g, Q[k].a))};
   const since = firstPlayed(); if (since) rec.since = since;
   const n = Object.keys(loadStats().days).length; if (n) rec.n = n;
@@ -721,14 +742,15 @@ function pastDays(){
     const g = (s && Array.isArray(s.guesses)) ? s.guesses : [];
     const done = g.length >= qs.length && s && s.finished;
     if (done) played++;
-    const t = g.reduce((a, x, k) => a + score(x, qs[k].a), 0);
+    const sc = scoreFor(d);
+    const t = g.reduce((a, x, k) => a + sc(x, qs[k].a), 0);
     const href = location.pathname + (d === realToday ? "" : "?day=" + d);
     const dd = new Date(d + "T12:00:00Z");
     const wd = d === realToday ? "TODAY" : dd.toLocaleDateString("en-US", {weekday: "short", timeZone: "UTC"}).toUpperCase();
     const md = dd.toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
     let mid, right;
     if (done) {
-      mid = `<strong>${esc(s.verdict || "Finished")}</strong><span class="sq" aria-hidden="true">${g.map((x,k) => `<i style="background:${sqColor(score(x, qs[k].a))}"></i>`).join("")}</span>`;
+      mid = `<strong>${esc(s.verdict || "Finished")}</strong><span class="sq" aria-hidden="true">${g.map((x,k) => `<i style="background:${sqColor(sc(x, qs[k].a))}"></i>`).join("")}</span>`;
       right = `<span class="s"><b>${fmt(t)}</b><span>See results</span></span>`;
     } else if (g.length) {
       mid = `<strong>${esc(md)}</strong><em>${g.length} of ${qs.length} answered</em>`;
