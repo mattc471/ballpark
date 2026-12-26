@@ -188,6 +188,42 @@ a.prow.now{border-color:var(--pri)}
 <script>
 {
 const SETS = {
+  "2026-12-29": [
+    {sport:"NBA",q:"In 2004, Tracy McGrady scored 13 points in the final seconds to stun the Spurs. How many seconds did it take him?",a:33,unit:"seconds",src:"ESPN (13 points in 33.3 seconds)",url:"https://www.espn.com/nba/story/_/id/20619676"},
+    {sport:"NFL",q:"How long is halftime in a regular-season NFL game, in minutes?",a:13,unit:"minutes",src:"NFL rulebook",url:"https://operations.nfl.com/the-rules/nfl-rulebook/"},
+    {sport:"MLB",q:"The 2001 Mariners tied MLB’s record for wins in a season. How many games did they win?",a:116,unit:"wins",src:"Baseball-Reference",url:"https://www.baseball-reference.com/teams/SEA/2001.shtml"},
+    {sport:"NHL",q:"How many Stanley Cups have the Montreal Canadiens won, the most of any team?",a:24,unit:"Stanley Cups",src:"NHL.com",url:"https://en.wikipedia.org/wiki/Montreal_Canadiens"},
+    {sport:"NBA",q:"Dirk Nowitzki played his whole career with the Mavericks. How many seasons did he play?",a:21,unit:"seasons",src:"Basketball-Reference",url:"https://www.basketball-reference.com/players/n/nowitdi01.html"},
+    {sport:"Soccer",q:"The 2026 World Cup was the first with 48 teams and 104 games. How many total goals were scored?",a:308,unit:"goals",src:"Opta Analyst",url:"https://theanalyst.com/?p=253539"},
+    {sport:"NFL",q:"Since 1999, what percent of NFL regular-season games have been decided by one score (8 points or fewer)?",a:50,unit:"percent",src:"Doc’s Sports study of 6,967 games",url:"https://www.docsports.com/2026/study-of-nfl-games-reveals-shifting-key-betting-numbers.html"},
+    {sport:"WNBA",q:"Caitlin Clark set the WNBA single-season assists record as a rookie in 2024. How many assists did she have in her 40 games?",a:337,unit:"assists",src:"Basketball-Reference (WNBA)",url:"https://en.wikipedia.org/wiki/Caitlin_Clark"},
+    {sport:"MLB",q:"In 2026, how many pitches did the average MLB starting pitcher throw per start? (Decimals allowed)",a:83.2,unit:"pitches",src:"AP / Elias Sports Bureau",url:"https://ny1.com/nyc/all-boroughs/ap-top-news/2026/09/29/the-fast-get-faster-mlb-pitchers-again-set-fastball-velocity-record-by-averaging-948-mph"},
+    {sport:"NBA",q:"Steve Nash is one of the best free-throw shooters ever. What was his career free-throw percentage? (Decimals allowed)",a:90.4,unit:"percent",src:"Basketball-Reference",url:"https://www.basketball-reference.com/players/n/nashst01.html"}
+  ],
+  "2026-12-28": [
+    {sport:"NBA",q:"After an offensive rebound, the NBA shot clock resets to how many seconds?",a:14,unit:"seconds",src:"NBA rulebook",url:"https://official.nba.com/rule-no-7-24-second-clock/"},
+    {sport:"NFL",q:"How far did the average NFL punt travel in 2025, in yards? (Decimals allowed)",a:47.1,unit:"yards",src:"Pro-Football-Reference league punting averages",url:"https://www.pro-football-reference.com/years/AFLNFL/punting.htm"},
+    {sport:"MLB",q:"Aaron Judge hit an AL-record 62 home runs in 2022. How many did the average MLB team hit that season? (Decimals allowed)",a:173.8,unit:"home runs",src:"InsideHook/AP (5,215 total HR in 2022, ÷30)",url:"https://www.insidehook.com/sports/numbers-explaining-2022-mlb-season"},
+    {sport:"NHL",q:"What was the NHL’s league-wide save percentage last season (2025-26)? (Decimals allowed)",a:89.6,unit:"percent",src:"TSN / Hockey-Reference (.896)",url:"https://www.hockey-reference.com/leagues/stats.html"},
+    {sport:"NBA",q:"In Game 4 of the 2008 Finals, the Celtics came back to beat the Lakers. How many points were they down?",a:24,unit:"points",src:"NBA.com",url:"https://www.basketball-reference.com/boxscores/200806120LAL.html"},
+    {sport:"Horse racing",q:"In horse racing, what percent of the time does the betting favorite win?",a:33,unit:"percent",src:"Daily Racing Form",url:"https://www.drf.com/news/getting-tougher-beat-favorites"},
+    {sport:"College football",q:"How much does the Heisman Trophy weigh, in pounds?",a:25,unit:"pounds",src:"Heisman Trust",url:"https://www.heisman.com/"},
+    {sport:"MLB",q:"MLB is famous for playing almost every day. From Opening Day (March 26) to the final game (Sept. 27) last season, how many days off did a typical team get?",a:24,unit:"days off",src:"MLB 2026 schedule (186 days, 162 games)",url:"https://www.mlb.com/news/mlb-2026-schedule-released"},
+    {sport:"NBA",q:"Russell Westbrook averaged a triple-double for the season in 2016-17. How many triple-doubles did he have that year?",a:42,unit:"triple-doubles",src:"Basketball-Reference",url:"https://www.basketball-reference.com/players/w/westbru01.html"},
+    {sport:"Olympics",q:"Michael Phelps’ wingspan is famously longer than his height. How long is it, in inches?",a:79,unit:"inches",src:"Widely reported 6-foot-7 wingspan",url:"https://en.wikipedia.org/wiki/Michael_Phelps"}
+  ],
+  "2026-12-27": [
+    {sport:"NBA",q:"Luka Doncic scored the 4th-most points in an NBA game ever in January 2024, against the Hawks. How many did he score?",a:73,unit:"points",src:"Basketball-Reference",url:"https://www.basketball-reference.com/players/d/doncilu01.html"},
+    {sport:"NFL",q:"According to the NFL Players Association, how long is the average NFL career, in years? (Decimals allowed)",a:3.3,unit:"years",src:"NFLPA via Statista",url:"https://www.statista.com/statistics/240102/average-player-career-length-in-the-national-football-league"},
+    {sport:"MLB",q:"How many players are on an MLB team's active roster during the regular season?",a:26,unit:"players",src:"MLB.com glossary",url:"https://en.wikipedia.org/wiki/Major_League_Baseball_rosters"},
+    {sport:"Golf",q:"From how many feet do PGA Tour pros make about 50% of their putts?",a:8,unit:"feet",src:"PGA Tour strokes-gained baseline / Golf.com (52.9% from 8 ft)",url:"https://golf.com/instruction/putting/pga-tour-putting-make-percentages-distance/"},
+    {sport:"NBA",q:"Shai Gilgeous-Alexander won the 2024-25 scoring title and MVP. How many points per game did he average? (Decimals allowed)",a:32.7,unit:"points per game",src:"Basketball-Reference",url:"https://www.basketball-reference.com/players/g/gilgesh01.html"},
+    {sport:"Soccer",q:"What percent of penalty kicks were scored in the 2023-24 Premier League season? (Decimals allowed)",a:89.6,unit:"percent",src:"Opta Analyst",url:"https://theanalyst.com/2024/05/premier-league-penalties-like-free-goal"},
+    {sport:"NFL",q:"In 2018, his first year as a starter, how many touchdown passes did Patrick Mahomes throw?",a:50,unit:"touchdown passes",src:"Pro-Football-Reference",url:"https://www.pro-football-reference.com/players/M/MahoPa00.htm"},
+    {sport:"MLB",q:"Ichiro set MLB's single-season hits record in 2004. How many hits did he have?",a:262,unit:"hits",src:"Baseball-Reference",url:"https://www.baseball-reference.com/players/s/suzukic01.shtml"},
+    {sport:"NBA",q:"Per the NBA's roster survey, how tall was the average NBA player entering 2024-25, in inches? (Decimals allowed)",a:78.5,unit:"inches",src:"NBA roster survey via SI (78.54 in)",url:"https://www.si.com/nba/what-s-the-average-height-of-an-nba-player-in-2025-01jt27xeq9tz"},
+    {sport:"NHL",q:"In April 2025, Alex Ovechkin passed Wayne Gretzky as the NHL's all-time goal leader. What career goal number was the record-breaker?",a:895,unit:"goal number",src:"Hockey-Reference",url:"https://www.hockey-reference.com/players/o/ovechal01.html"}
+  ],
   "2026-12-26": [
     {sport:"College football",q:"Indiana coach Curt Cignetti is the highest-paid public employee in the U.S. How much is his contract worth per year, in millions? (Decimals allowed)",a:13.2,unit:"million dollars",src:"Indiana Daily Student ($105.6M over 8 years)",url:"https://www.idsnews.com/article/2026/03/indiana-football-head-coach-curt-cignetti-new-contract-review"},
     {sport:"College basketball",q:"John Calipari entered this season with 905 wins as a college head coach. What's his career winning percentage? (Decimals allowed)",a:75.9,unit:"percent",src:"Arkansas Razorbacks (905-286, .759)",url:"https://arkansasrazorbacks.com/coache/john-calipari/"},
